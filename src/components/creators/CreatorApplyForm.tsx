@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import NextLink from 'next/link';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -6,26 +7,34 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import SectionHeading from './SectionHeading';
 import { body, heading } from './constants';
+import {
+  apiErrorMessage,
+  CreatorInterest,
+  CreatorProfile,
+  getCreatorProfile,
+  saveCreatorProfile,
+  submitCreatorApplication
+} from '@/features/Creators/services/creatorApi';
+import { socialUrl } from '@/features/Creators/utils/links';
+import { useCustomerSession } from '@/features/Creators/hooks/useCustomerSession';
+
+const INTERESTS: { value: CreatorInterest; label: string }[] = [
+  { value: 'barter', label: 'Barter' },
+  { value: 'affiliate', label: 'Affiliate' },
+  { value: 'goodies', label: 'Weekly goodies' }
+];
 
 const formSchema = z.object({
   name: z.string().min(1, { message: 'This field has to be filled.' }),
   email: z.string().min(1, { message: 'This field has to be filled.' }).email('Enter a valid email.'),
-  phone: z
-    .string()
-    .length(10, { message: 'Must be exactly 10 characters long' })
-    .refine((value) => !/^[0-5]/.test(value), { message: 'Enter a valid contact number' }),
+  platform: z.enum(['instagram', 'youtube']),
   handle: z.string().min(1, { message: 'Share your Instagram or YouTube handle.' }),
+  followers: z.string().regex(/^\d*$/, { message: 'Numbers only.' }).optional(),
   interests: z.array(z.string()).min(1, { message: 'Pick at least one option.' }),
-  message: z.string().optional()
+  message: z.string().max(1000).optional()
 });
 
 type FormValues = z.infer<typeof formSchema>;
-
-// TODO: wire to the creator applications API when available.
-const submitCreatorApplication = async (values: FormValues) => {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-  return values;
-};
 
 const inputClass =
   'w-full bg-transparent border border-[#231f20]/25 rounded-[14px] px-4 py-3 text-[15px] text-[#231f20] placeholder:text-[#231f20]/40 focus:outline-none focus:border-[#231f20] focus:ring-4 ring-[#fac510]/40 transition-all';
@@ -59,21 +68,132 @@ const Confetti = () => (
   </div>
 );
 
+// copy for an application that is already in
+const STATUS_COPY: Record<string, { title: string; text: string }> = {
+  pending: {
+    title: 'Application under review',
+    text: "Thanks for applying. We're looking through your profile and will get back to you within a few days."
+  },
+  approved: {
+    title: "You're an Origin creator",
+    text: 'Create your links and track your earnings from your creator dashboard.'
+  },
+  suspended: {
+    title: 'Account on hold',
+    text: 'Your creator account is paused. Reach out to us if you think this is a mistake.'
+  }
+};
+
+const StatusCard = ({ profile, justSubmitted }: { profile: CreatorProfile; justSubmitted: boolean }) => {
+  const copy = STATUS_COPY[profile.status];
+  return (
+    <div className="relative text-center py-8">
+      {justSubmitted && <Confetti />}
+      <motion.div
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 12 }}
+        className="mx-auto mb-4 w-14 h-14 rounded-full bg-[#619269] flex items-center justify-center"
+      >
+        <Check className="text-white" size={28} />
+      </motion.div>
+      <p className="text-[28px] text-[#231f20] font-[500]" style={heading}>
+        {justSubmitted ? "You're in the circle!" : copy.title}
+      </p>
+      <p className="mt-3 text-[15px] text-[#231f20]/70" style={body}>
+        {justSubmitted ? "Your application is in. We'll reach out soon with next steps." : copy.text}
+      </p>
+      {profile.status === 'approved' && (
+        <NextLink
+          href="/creators/dashboard"
+          className="inline-block mt-6 bg-[#231f20] text-[#FAF7F0] rounded-full px-6 py-3 text-[14px] font-[700]"
+          style={body}
+        >
+          Open creator dashboard
+        </NextLink>
+      )}
+    </div>
+  );
+};
+
 const CreatorApplyForm = () => {
-  const [submitted, setSubmitted] = useState(false);
+  const { isLoggedIn, openLogin } = useCustomerSession();
+  const [profile, setProfile] = useState<CreatorProfile | null>(null);
+  const [justSubmitted, setJustSubmitted] = useState(false);
+  const [serverError, setServerError] = useState('');
+
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting }
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: '', email: '', phone: '', handle: '', interests: [], message: '' }
+    defaultValues: { name: '', email: '', platform: 'instagram', handle: '', followers: '', interests: [], message: '' }
   });
 
+  // once logged in, load any existing application and prefill the form from it
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    getCreatorProfile()
+      .then((existing) => {
+        setProfile(existing);
+        if (!existing) return;
+
+        const account =
+          existing.social_accounts.find((item) => item.platform === 'instagram' || item.platform === 'youtube') ||
+          existing.social_accounts[0];
+        reset({
+          name: existing.full_name,
+          email: existing.email || '',
+          platform: account?.platform === 'youtube' ? 'youtube' : 'instagram',
+          handle: account?.handle || account?.url || '',
+          followers: account?.followers_count ? String(account.followers_count) : '',
+          interests: existing.interests,
+          message: existing.bio || ''
+        });
+      })
+      .catch(() => setProfile(null));
+  }, [isLoggedIn, reset]);
+
   const onSubmit = async (values: FormValues) => {
-    await submitCreatorApplication(values);
-    setSubmitted(true);
+    setServerError('');
+
+    // the form keeps its values while the login sidebar is open
+    if (!isLoggedIn) {
+      openLogin();
+      return;
+    }
+
+    try {
+      await saveCreatorProfile({
+        full_name: values.name,
+        email: values.email,
+        bio: values.message || undefined,
+        interests: values.interests as CreatorInterest[],
+        social_accounts: [
+          {
+            platform: values.platform,
+            handle: /^https?:\/\//i.test(values.handle) ? null : values.handle.replace(/^@/, ''),
+            url: socialUrl(values.platform, values.handle),
+            followers_count: values.followers ? Number(values.followers) : null
+          }
+        ]
+      });
+      setProfile(await submitCreatorApplication());
+      setJustSubmitted(true);
+    } catch (error) {
+      setServerError(await apiErrorMessage(error));
+    }
   };
+
+  const showStatus = profile && ['pending', 'approved', 'suspended'].includes(profile.status);
+
+  let buttonLabel = 'Submit application';
+  if (isSubmitting) buttonLabel = 'Submitting…';
+  else if (isLoggedIn === false) buttonLabel = 'Log in to apply';
+  else if (profile && profile.status !== 'draft') buttonLabel = 'Update and resubmit';
 
   return (
     <section id="apply" className="px-6 py-16 md:py-24 bg-white scroll-mt-24">
@@ -85,59 +205,54 @@ const CreatorApplyForm = () => {
         />
 
         <div className="mt-10 bg-[#FAF7F0] border border-[#231f20]/10 rounded-[28px] p-6 md:p-10">
-          {submitted ? (
-            <div className="relative text-center py-8">
-              <Confetti />
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 12 }}
-                className="mx-auto mb-4 w-14 h-14 rounded-full bg-[#619269] flex items-center justify-center"
-              >
-                <Check className="text-white" size={28} />
-              </motion.div>
-              <p className="text-[28px] text-[#231f20] font-[500]" style={heading}>
-                You're in the circle!
-              </p>
-              <p className="mt-3 text-[15px] text-[#231f20]/70" style={body}>
-                Your application is in. We'll reach out soon with next steps.
-              </p>
-            </div>
+          {showStatus ? (
+            <StatusCard profile={profile} justSubmitted={justSubmitted} />
           ) : (
             <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              {profile?.review_note && (profile.status === 'info_requested' || profile.status === 'rejected') && (
+                <div className="rounded-[14px] bg-[#fac510]/15 px-4 py-3 text-[14px] text-[#231f20]" style={body}>
+                  <span className="font-[700]">
+                    {profile.status === 'rejected' ? 'Not this time. ' : 'We need a little more. '}
+                  </span>
+                  {profile.review_note}
+                </div>
+              )}
+
               <Field label="Full name" error={errors.name?.message}>
                 <input {...register('name')} className={inputClass} placeholder="Your name" />
               </Field>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Email" error={errors.email?.message}>
-                  <input {...register('email')} type="email" className={inputClass} placeholder="you@email.com" />
+              <Field label="Email" error={errors.email?.message}>
+                <input {...register('email')} type="email" className={inputClass} placeholder="you@email.com" />
+              </Field>
+
+              <div className="grid gap-5 sm:grid-cols-[150px_1fr]">
+                <Field label="Platform">
+                  <select {...register('platform')} className={inputClass}>
+                    <option value="instagram">Instagram</option>
+                    <option value="youtube">YouTube</option>
+                  </select>
                 </Field>
-                <Field label="Phone" error={errors.phone?.message}>
-                  <input
-                    {...register('phone')}
-                    inputMode="numeric"
-                    className={inputClass}
-                    placeholder="10-digit number"
-                  />
+                <Field label="Handle or profile link" error={errors.handle?.message}>
+                  <input {...register('handle')} className={inputClass} placeholder="@yourhandle" />
                 </Field>
               </div>
-              <Field label="Instagram / YouTube handle" error={errors.handle?.message}>
-                <input {...register('handle')} className={inputClass} placeholder="@yourhandle" />
+              <Field label="Followers (optional)" error={errors.followers?.message}>
+                <input {...register('followers')} inputMode="numeric" className={inputClass} placeholder="e.g. 12000" />
               </Field>
 
               <fieldset style={body}>
                 <legend className="mb-2 text-[13px] font-[700] text-[#231f20]">I'm interested in</legend>
                 <div className="flex flex-wrap gap-2">
-                  {['Barter', 'Affiliate', 'Weekly goodies'].map((option) => (
-                    <label key={option} className="cursor-pointer">
-                      <input type="checkbox" value={option} {...register('interests')} className="peer sr-only" />
+                  {INTERESTS.map((option) => (
+                    <label key={option.value} className="cursor-pointer">
+                      <input type="checkbox" value={option.value} {...register('interests')} className="peer sr-only" />
                       <motion.span
                         whileHover={{ scale: 1.08, rotate: -2 }}
                         whileTap={{ scale: 0.88 }}
                         transition={{ type: 'spring', stiffness: 400, damping: 12 }}
                         className="inline-block border border-[#231f20]/25 rounded-full px-4 py-2 text-[14px] text-[#231f20] peer-checked:bg-[#231f20] peer-checked:text-[#FAF7F0] peer-focus-visible:ring-2 ring-[#619269] transition-colors"
                       >
-                        {option}
+                        {option.label}
                       </motion.span>
                     </label>
                   ))}
@@ -151,6 +266,12 @@ const CreatorApplyForm = () => {
                 <textarea {...register('message')} rows={3} className={inputClass} />
               </Field>
 
+              {serverError && (
+                <p className="text-[13px] text-[#C70000]" style={body}>
+                  {serverError}
+                </p>
+              )}
+
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
@@ -159,8 +280,13 @@ const CreatorApplyForm = () => {
                 className="w-full bg-[#231f20] text-[#FAF7F0] rounded-full py-3.5 text-[15px] font-[700] hover:bg-black transition-colors disabled:opacity-60"
                 style={body}
               >
-                {isSubmitting ? 'Submitting…' : 'Submit application'}
+                {buttonLabel}
               </motion.button>
+              {isLoggedIn === false && (
+                <p className="text-center text-[12px] text-[#231f20]/50" style={body}>
+                  Uses your Origin login, so there's no separate account. Your answers stay here while you log in.
+                </p>
+              )}
             </form>
           )}
         </div>

@@ -1,3 +1,5 @@
+import { getVisitorId } from './visitor';
+
 export class ResponseError extends Error {
   public response: Response;
 
@@ -55,6 +57,12 @@ export async function request(
 
   if (typeof window !== 'undefined') {
     headers['Delivery-Type'] = localStorage.getItem('Delivery-Type') || 'instant';
+
+    // lets login and checkout carry creator-link attribution (see utilities/visitor)
+    const visitorId = getVisitorId();
+    if (visitorId && requestUrl.startsWith(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}`)) {
+      headers['X-Visitor-Id'] = visitorId;
+    }
 
     // Auto-inject store-id if not already provided by the caller
     if (!headers['store-id']) {
