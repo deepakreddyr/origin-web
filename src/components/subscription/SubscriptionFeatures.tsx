@@ -25,9 +25,8 @@ const features: FeatureItem[] = [
         <line x1="15" y1="14" x2="15" y2="20" />
       </svg>
     ),
-    title: 'Choose Your Plan',
-    description:
-      'Get exactly what you need: crisp field veggies, orchard fruits, or a balanced blend with kitchen herbs.'
+    title: 'Select',
+    description: 'Vegetables, fruits, or a considered mix of both.'
   },
   {
     icon: (
@@ -47,8 +46,8 @@ const features: FeatureItem[] = [
         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
       </svg>
     ),
-    title: 'Find Your Fit',
-    description: 'Carefully weighed volumes tailored for couples (2-3 people) or hearty family cooking (4-5 people).'
+    title: 'Size',
+    description: 'For households of two to three, or four to five.'
   },
   {
     icon: (
@@ -67,8 +66,8 @@ const features: FeatureItem[] = [
         <path d="M12 16c4-2.5 7-1 8 2-3.5 1.5-7 0-8-2z" />
       </svg>
     ),
-    title: <>Explore Seasonal Gems</>,
-    description: 'Discover native cultivars and rare heirloom picks curated automatically as seasons evolve.'
+    title: 'Receive',
+    description: 'At your door, every Sunday.'
   },
   {
     icon: (
@@ -90,8 +89,8 @@ const features: FeatureItem[] = [
         <path d="M14 6h2" />
       </svg>
     ),
-    title: 'Direct From Soil',
-    description: 'We pay farmers fairly and use healthy compost, so the land stays in good shape.'
+    title: 'Savour',
+    description: 'Honest flavour, at its peak, in your own kitchen.'
   }
 ];
 
@@ -108,6 +107,20 @@ const SubscriptionFeatures: React.FC<SubscriptionFeaturesProps> = ({ className =
         transform: 'rotate(0deg)'
       }}
     >
+      <div className="w-full max-w-[1332px] mx-auto mb-8 text-left">
+        <span
+          className="text-[#8D4320] font-bold text-[11px] tracking-[0.14em] uppercase leading-none mb-2 block"
+          style={{ fontFamily: 'SofiaPro' }}
+        >
+          HOW IT WORKS
+        </span>
+        <h2
+          className="text-[#132B1E] font-semibold text-[32px] mob:text-[26px] sm:text-[38px] leading-[1.1]"
+          style={{ fontFamily: 'Recoleta' }}
+        >
+          Seasonal, by design
+        </h2>
+      </div>
       <div className="w-full max-w-[1332px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[20px] lg:gap-[27px] justify-items-center">
         {features.map((item, index) => (
           <div

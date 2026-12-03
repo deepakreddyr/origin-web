@@ -23,19 +23,18 @@ const SubscriptionBoxHero: React.FC<SubscriptionBoxHeroProps> = ({
   children,
   backgroundImage = DEFAULT_BANNER_IMAGE,
   className = '',
-  tagline = 'REGIONAL HARVEST CYCLE • WEEK 18',
+  tagline = 'WEEKLY SUBSCRIPTION BOX',
   title = (
     <>
-      We select the top <br />
-      harvest for you and <br />
-      your family.
+      The season&apos;s finest, <br />
+      delivered weekly.
     </>
   ),
-  subtitle = 'Every week, we curate seasonal organic produce directly from certified regenerative micro-farms and deliver to your kitchen within 18 hours of harvest.',
-  ctaText = 'Explore Baskets',
+  subtitle = 'Organic produce, selected each week directly from the farms.',
+  ctaText = 'Explore your first box',
   onCtaClick,
-  trustBadge1 = '100% Certified Organic',
-  trustBadge2 = 'Picked & Shipped in 18h',
+  trustBadge1 = 'Vegetables · Fruits · Mixed Basket',
+  trustBadge2 = 'Delivered every Sunday',
   imagePillText = 'Direct from Certified Regenerative Soil',
   cardBadgeHours = '18h',
   cardBadgeTitle = 'FARM-TO-DOOR',
