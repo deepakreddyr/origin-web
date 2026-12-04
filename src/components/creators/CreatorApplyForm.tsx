@@ -84,7 +84,15 @@ const STATUS_COPY: Record<string, { title: string; text: string }> = {
   }
 };
 
-const StatusCard = ({ profile, justSubmitted }: { profile: CreatorProfile; justSubmitted: boolean }) => {
+const StatusCard = ({
+  profile,
+  justSubmitted,
+  onEdit
+}: {
+  profile: CreatorProfile;
+  justSubmitted: boolean;
+  onEdit: () => void;
+}) => {
   const copy = STATUS_COPY[profile.status];
   return (
     <div className="relative text-center py-8">
@@ -112,6 +120,16 @@ const StatusCard = ({ profile, justSubmitted }: { profile: CreatorProfile; justS
           Open creator dashboard
         </NextLink>
       )}
+      {profile.status === 'approved' && (
+        <button
+          type="button"
+          onClick={onEdit}
+          className="block mx-auto mt-3 text-[13px] text-[#231f20]/60 hover:text-[#231f20]"
+          style={body}
+        >
+          Edit my profile
+        </button>
+      )}
     </div>
   );
 };
@@ -120,6 +138,7 @@ const CreatorApplyForm = () => {
   const { isLoggedIn, openLogin } = useCustomerSession();
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [justSubmitted, setJustSubmitted] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [serverError, setServerError] = useState('');
 
   const {
@@ -167,7 +186,7 @@ const CreatorApplyForm = () => {
     }
 
     try {
-      await saveCreatorProfile({
+      const saved = await saveCreatorProfile({
         full_name: values.name,
         email: values.email,
         bio: values.message || undefined,
@@ -181,6 +200,14 @@ const CreatorApplyForm = () => {
           }
         ]
       });
+
+      // approved creators are only updating their profile, not applying again
+      if (saved.status === 'approved') {
+        setProfile(saved);
+        setEditing(false);
+        return;
+      }
+
       setProfile(await submitCreatorApplication());
       setJustSubmitted(true);
     } catch (error) {
@@ -188,11 +215,12 @@ const CreatorApplyForm = () => {
     }
   };
 
-  const showStatus = profile && ['pending', 'approved', 'suspended'].includes(profile.status);
+  const showStatus = profile && ['pending', 'approved', 'suspended'].includes(profile.status) && !editing;
 
   let buttonLabel = "Let's make it fresh";
   if (isSubmitting) buttonLabel = 'Submitting…';
   else if (isLoggedIn === false) buttonLabel = 'Log in to apply';
+  else if (profile?.status === 'approved') buttonLabel = 'Save profile';
   else if (profile && profile.status !== 'draft') buttonLabel = 'Update and resubmit';
 
   return (
@@ -205,7 +233,7 @@ const CreatorApplyForm = () => {
 
         <div className="mt-10 bg-[#FAF7F0] border border-[#231f20]/10 rounded-[28px] p-6 md:p-10">
           {showStatus ? (
-            <StatusCard profile={profile} justSubmitted={justSubmitted} />
+            <StatusCard profile={profile} justSubmitted={justSubmitted} onEdit={() => setEditing(true)} />
           ) : (
             <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               {profile?.review_note && (profile.status === 'info_requested' || profile.status === 'rejected') && (

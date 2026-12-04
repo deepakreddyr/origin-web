@@ -5,6 +5,7 @@ import { Card, formatRupees, Pill } from './ui';
 
 const statusLabel = (earning: CreatorEarning) => {
   if (earning.status === 'reversed') return earning.order_status === 'cancelled' ? 'Cancelled' : 'Reversed';
+  if (earning.status === 'paid') return 'Paid';
   if (earning.status === 'approved') return 'Approved';
   return earning.order_status === 'delivered' ? 'Awaiting approval' : 'Pending';
 };
@@ -37,7 +38,9 @@ const EarningsSection = () => {
             {earnings.map((earning) => (
               <li key={earning.id} className="py-3 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-[14px] text-[#231f20] truncate">{earning.link || 'Your link'}</p>
+                  <p className="text-[14px] text-[#231f20] truncate">
+                    {earning.link || (earning.source === 'coupon' ? 'Your coupon code' : 'Your link')}
+                  </p>
                   <p className="text-[12px] text-[#231f20]/50">
                     {new Date(earning.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · order of{' '}
                     {formatRupees(earning.order_value)}

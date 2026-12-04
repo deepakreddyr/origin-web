@@ -16,6 +16,7 @@ import { validateCoupon } from '@/features/CouponPage/services/validateCoupon';
 import { isCouponApplied } from '@/features/CouponPage/context/atoms';
 import { cartItems } from '@/features/CartPage/context/atoms';
 import { useCartStore } from '@/hooks/useCartStore';
+import { getCreatorCoupon, shouldAutoApplyCreatorCoupon } from '@/features/Creators/utils/creatorCoupon';
 
 const CouponSection = (props: any) => {
   const { setShowCouponList } = props;
@@ -93,14 +94,19 @@ const CouponSection = (props: any) => {
     return null;
   }, [couponsState.coupons, cart.totalPrice]);
 
+  // a coupon that came with a creator link is offered ahead of the best available coupon
+  const [creatorCoupon, setCreatorCoupon] = React.useState<any>(null);
+  React.useEffect(() => setCreatorCoupon(getCreatorCoupon()), []);
+  const suggestedCoupon = creatorCoupon || bestCoupon;
+
   const { gap, isUnlocked } = React.useMemo(() => {
-    if (!bestCoupon) return { gap: 0, isUnlocked: false };
-    const g = (bestCoupon.min_cart_value || 0) - (cart.totalPrice || 0);
+    if (!suggestedCoupon) return { gap: 0, isUnlocked: false };
+    const g = (suggestedCoupon.min_cart_value || 0) - (cart.totalPrice || 0);
     return {
       gap: g,
       isUnlocked: g <= 0
     };
-  }, [bestCoupon, cart.totalPrice]);
+  }, [suggestedCoupon, cart.totalPrice]);
 
   const handleApplyBestCoupon = async (coupon: any) => {
     const hasFreeItem = cart.items.some((item: any) => item.isFreeItem);
@@ -138,6 +144,15 @@ const CouponSection = (props: any) => {
     }
   };
 
+  // apply the creator's coupon once per session for a logged-in customer; the backend still validates it
+  React.useEffect(() => {
+    if (!creatorCoupon || !loginDetails.user || couponDetails.code || cart.items.length === 0) return;
+    if (cart.totalPrice < (creatorCoupon.min_cart_value || 0)) return;
+    if (!shouldAutoApplyCreatorCoupon(creatorCoupon.code)) return;
+
+    handleApplyBestCoupon(creatorCoupon);
+  }, [creatorCoupon, loginDetails.user, couponDetails.code, cart.items.length, cart.totalPrice]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     // <></>
     <div className=" bg-[#F2EEE44D]  flex flex-col border border-[#F2EEE4] p-[1.1vw] mob:p-[4vw] mob:rounded-[4.1vw] rounded-[1.1vw]">
@@ -146,7 +161,7 @@ const CouponSection = (props: any) => {
       </h3>
 
       {couponDetails.name === '' || !couponDetails.name ? (
-        bestCoupon ? (
+        suggestedCoupon ? (
           <div className="flex flex-col gap-[1vw] mob:gap-[1vw] border border-[#F2EEE4] rounded-[1.1vw] mob:rounded-[3.6vw]">
             <div className="flex items-center justify-between p-[1vw] rounded-[1.2vw] mob:p-[4vw] mob:rounded-[4vw]">
               <div className="flex gap-[.798vw] mob:gap-[3vw] items-center">
@@ -155,22 +170,27 @@ const CouponSection = (props: any) => {
                 </div>
                 <div className="flex flex-col">
                   <p className="font-[SofiaPro] text-[1vw] mob:text-[3.5vw] font-semibold text-black">
-                    Coupon '{bestCoupon.code}'
+                    Coupon '{suggestedCoupon.code}'
                   </p>
+                  {suggestedCoupon === creatorCoupon && (
+                    <p className="font-[SofiaPro] text-[.75vw] mob:text-[2.8vw] text-secondary">
+                      From your creator link
+                    </p>
+                  )}
                   <p className="font-[SofiaPro] text-[.8vw] mob:text-[3vw] font-medium text-black">
                     {!isUnlocked ? (
                       <>Add ₹{Math.ceil(gap)} more to unlock this coupon</>
-                    ) : bestCoupon.discount_type === 'percentage' ? (
-                      `Avail ${bestCoupon.discount}% off up to ₹${bestCoupon.max_cart_value || 0}`
+                    ) : suggestedCoupon.discount_type === 'percentage' ? (
+                      `Avail ${suggestedCoupon.discount}% off up to ₹${suggestedCoupon.max_cart_value || 0}`
                     ) : (
-                      `Apply to save ₹${Math.round(calculateCouponDiscount(cart.totalPrice, bestCoupon) || 0)} on this order`
+                      `Apply to save ₹${Math.round(calculateCouponDiscount(cart.totalPrice, suggestedCoupon) || 0)} on this order`
                     )}
                   </p>
                 </div>
               </div>
               <button
                 disabled={!isUnlocked}
-                onClick={() => handleApplyBestCoupon(bestCoupon)}
+                onClick={() => handleApplyBestCoupon(suggestedCoupon)}
                 className={`${isUnlocked ? 'bg-secondary' : 'bg-[#25874D4D] cursor-not-allowed'} rounded-full text-white py-[.5vw] mob:py-[1.4vw] mob:px-[4vw] px-[1vw] font-[SofiaPro] font-bold mob:text-[3vw] text-[.83vw]`}
               >
                 APPLY

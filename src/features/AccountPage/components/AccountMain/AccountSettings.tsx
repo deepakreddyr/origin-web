@@ -12,6 +12,7 @@ import {
 } from '@mui/material';
 import { useAtom } from 'jotai';
 import Image from 'next/image';
+import { useRouter } from 'next/router';
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
 
@@ -33,6 +34,7 @@ const AccountSettings = () => {
   const [address, setAddress] = useAtom(addressAtom);
   const [profile, setProfileAtom] = useAtom(profileAtom);
   const dispatch = useDispatch();
+  const router = useRouter();
 
   const [openConfirm, setOpenConfirm] = useState(false);
 
@@ -98,6 +100,14 @@ const AccountSettings = () => {
       onClick: () => {
         setRouteSourceToLs(TabTypeConstant.ACCOUNT_MAIN);
         dispatch(setTabType(TabTypeConstant.SETTING));
+      }
+    },
+    {
+      title: 'Origin Creators',
+      desc: 'Your creator links, collaborations & earnings',
+      onClick: () => {
+        dispatch(setLoginDetails({ isSidebarOpen: false }));
+        router.push('/creators/dashboard');
       }
     },
     {

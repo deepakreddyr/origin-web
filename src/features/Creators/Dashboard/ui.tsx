@@ -45,6 +45,7 @@ export const Stat = ({ label, value, hint }: { label: string; value: string; hin
 
 const PILL_STYLES: Record<string, string> = {
   approved: 'bg-[#CFE6D2] text-[#2f5d37]',
+  paid: 'bg-[#E3EEF9] text-[#24507a]',
   pending: 'bg-[#fac510]/20 text-[#7a5d00]',
   reversed: 'bg-[#231f20]/8 text-[#231f20]/60'
 };

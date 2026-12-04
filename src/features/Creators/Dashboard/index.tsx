@@ -8,7 +8,9 @@ import {
   getCreatorSummary
 } from '@/features/Creators/services/creatorApi';
 import { useCustomerSession } from '@/features/Creators/hooks/useCustomerSession';
+import CollaborationsSection from './CollaborationsSection';
 import EarningsSection from './EarningsSection';
+import { GoodiesSection, PayoutsSection, UpdatesSection } from './ExtrasSection';
 import LinksSection from './LinksSection';
 import { formatRupees, Message, primaryButton, Stat } from './ui';
 
@@ -94,11 +96,7 @@ const CreatorDashboard = () => {
       </header>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat
-          label="Clicks"
-          value={summary ? summary.clicks.toLocaleString('en-IN') : '–'}
-          hint={summary ? `${summary.unique_visitors.toLocaleString('en-IN')} people` : undefined}
-        />
+        <Stat label="Visitors" value={summary ? summary.unique_visitors.toLocaleString('en-IN') : '–'} />
         <Stat
           label="Orders"
           value={summary ? summary.orders.toLocaleString('en-IN') : '–'}
@@ -107,13 +105,21 @@ const CreatorDashboard = () => {
         <Stat
           label="Earned"
           value={summary ? formatRupees(summary.commission.approved) : '–'}
-          hint={summary ? `${formatRupees(summary.commission.pending)} pending` : undefined}
+          hint={
+            summary
+              ? `${formatRupees(summary.commission.payable)} to be paid · ${formatRupees(summary.commission.pending)} pending`
+              : undefined
+          }
         />
         <Stat label="Sales driven" value={summary ? formatRupees(summary.revenue) : '–'} />
       </div>
 
+      <UpdatesSection />
       <LinksSection />
+      <CollaborationsSection />
+      <GoodiesSection />
       <EarningsSection />
+      <PayoutsSection />
     </div>
   );
 };
