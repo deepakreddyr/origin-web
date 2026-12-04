@@ -79,6 +79,11 @@ export interface CreatorEarning {
   order_status: 'open' | 'delivered' | 'cancelled';
 }
 
+export interface CreatorEarningsPage {
+  data: CreatorEarning[];
+  meta: { current_page: number; last_page: number; total: number };
+}
+
 export interface CreatorProduct {
   item_id: number;
   name: string;
@@ -193,14 +198,16 @@ export async function saveCreatorProfile(input: CreatorProfileInput): Promise<Cr
   return response.data;
 }
 
-export async function submitCreatorApplication(): Promise<CreatorProfile> {
-  const response: any = await request('/api/v1/creator/profile/submit', { method: 'POST', headers: jsonHeaders() });
+/**
+ * @param note when sending it again after a review: what the creator changed, shown to the reviewer
+ */
+export async function submitCreatorApplication(note?: string): Promise<CreatorProfile> {
+  const response: any = await request('/api/v1/creator/profile/submit', {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ note: note || undefined })
+  });
   return response.data;
-}
-
-// creators have at most 200 links, so the dashboard loads them all at once to sort and group locally
-export async function getCreatorLinks(): Promise<{ data: CreatorLink[] }> {
-  return (await request('/api/v1/creator/links?per_page=200', { method: 'GET', headers: jsonHeaders() })) as any;
 }
 
 export async function createCreatorLink(input: { label: string } & LinkTarget): Promise<CreatorLink> {
@@ -224,28 +231,30 @@ export async function updateCreatorLink(
   return response.data;
 }
 
-export async function getCreatorSummary(): Promise<CreatorSummary> {
-  const response: any = await request('/api/v1/creator/summary', { method: 'GET', headers: jsonHeaders() });
-  return response.data;
-}
-
-export async function getCreatorEarnings(
-  page = 1,
-  linkId?: number
-): Promise<{ data: CreatorEarning[]; meta: { current_page: number; last_page: number } }> {
+export async function getCreatorEarnings(page = 1, linkId?: number): Promise<CreatorEarningsPage> {
   const query = `page=${page}${linkId ? `&link_id=${linkId}` : ''}`;
   return (await request(`/api/v1/creator/commissions?${query}`, { method: 'GET', headers: jsonHeaders() })) as any;
 }
 
-const getData = async <T>(url: string): Promise<T> => {
-  const response: any = await request(url, { method: 'GET', headers: jsonHeaders() });
-  return response.data;
-};
+/**
+ * Everything the creator dashboard shows, in one call. Sections other than `profile` and `updates`
+ * are null until the creator is approved; `profile` is null when the user hasn't applied.
+ */
+export interface CreatorDashboard {
+  profile: CreatorProfile | null;
+  updates: CreatorUpdate[];
+  summary: CreatorSummary | null;
+  links: CreatorLink[] | null;
+  earnings: CreatorEarningsPage | null;
+  collaborations: CreatorCollaboration[] | null;
+  goodies: CreatorGoodies[] | null;
+  payouts: CreatorPayout[] | null;
+}
 
-export const getCreatorPayouts = () => getData<CreatorPayout[]>('/api/v1/creator/payouts');
-export const getCreatorCollaborations = () => getData<CreatorCollaboration[]>('/api/v1/creator/collaborations');
-export const getCreatorGoodies = () => getData<CreatorGoodies[]>('/api/v1/creator/goodies');
-export const getCreatorUpdates = () => getData<CreatorUpdate[]>('/api/v1/creator/notifications');
+export async function getCreatorDashboard(): Promise<CreatorDashboard> {
+  const response: any = await request('/api/v1/creator/dashboard', { method: 'GET', headers: jsonHeaders() });
+  return response.data;
+}
 
 export async function markCreatorUpdatesRead(): Promise<void> {
   await request('/api/v1/creator/notifications/read', { method: 'POST', headers: jsonHeaders() });
@@ -265,7 +274,7 @@ export async function respondToCollaboration(
 
 export async function submitCollaborationContent(
   id: number,
-  input: { platform: string; url: string; note?: string }
+  input: { url: string; platform?: string; note?: string }
 ): Promise<CreatorCollaboration> {
   const response: any = await request(`/api/v1/creator/collaborations/${id}/submissions`, {
     method: 'POST',

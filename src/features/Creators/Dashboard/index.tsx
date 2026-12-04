@@ -1,18 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import NextLink from 'next/link';
 import { body, heading } from '@/components/creators/constants';
-import {
-  CreatorProfile,
-  CreatorSummary,
-  getCreatorProfile,
-  getCreatorSummary
-} from '@/features/Creators/services/creatorApi';
+import { CreatorDashboard as DashboardData, getCreatorDashboard } from '@/features/Creators/services/creatorApi';
 import { useCustomerSession } from '@/features/Creators/hooks/useCustomerSession';
 import CollaborationsSection from './CollaborationsSection';
 import EarningsSection from './EarningsSection';
 import { GoodiesSection, PayoutsSection, UpdatesSection } from './ExtrasSection';
 import LinksSection from './LinksSection';
-import { formatRupees, Message, primaryButton, Stat } from './ui';
+import { formatRupees, Message, primaryButton, Stats } from './ui';
 
 const NOT_APPROVED_COPY: Record<string, { title: string; text: string }> = {
   draft: { title: 'Finish your application', text: 'Your creator application is saved but not submitted yet.' },
@@ -24,23 +19,19 @@ const NOT_APPROVED_COPY: Record<string, { title: string; text: string }> = {
 
 const CreatorDashboard = () => {
   const { isLoggedIn, openLogin } = useCustomerSession();
-  const [profile, setProfile] = useState<CreatorProfile | null | undefined>(undefined);
-  const [summary, setSummary] = useState<CreatorSummary | null>(null);
+  // the whole page comes from one call; sections only call the API again for actions and "show more"
+  const [data, setData] = useState<DashboardData | null | undefined>(undefined);
 
   useEffect(() => {
     if (!isLoggedIn) return;
 
-    getCreatorProfile()
-      .then((result) => {
-        setProfile(result);
-        if (result?.status === 'approved') {
-          getCreatorSummary()
-            .then(setSummary)
-            .catch(() => setSummary(null));
-        }
-      })
-      .catch(() => setProfile(null));
+    getCreatorDashboard()
+      .then(setData)
+      .catch(() => setData(null));
   }, [isLoggedIn]);
+
+  const profile = data === undefined ? undefined : (data?.profile ?? null);
+  const summary = data?.summary ?? null;
 
   if (isLoggedIn === false) {
     return (
@@ -78,48 +69,32 @@ const CreatorDashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[12px] uppercase tracking-[0.12em] text-[#231f20]/50" style={body}>
-            Creator dashboard
-          </p>
-          <h1 className="text-[34px] md:text-[40px] text-[#231f20] leading-tight" style={heading}>
-            Hi, {profile.full_name.split(' ')[0]}
-          </h1>
-        </div>
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4">
+        <h1 className="text-[34px] md:text-[40px] text-[#231f20]" style={heading}>
+          Hi, {profile.full_name.split(' ')[0]}
+        </h1>
         {profile.code && (
-          <span className="rounded-full border border-[#231f20]/15 px-4 py-1.5 text-[13px] text-[#231f20]" style={body}>
-            Your code <span className="font-[700] tracking-wide">{profile.code}</span>
-          </span>
+          <p className="text-[13px] text-[#231f20]/50" style={body}>
+            Code <span className="text-[#231f20] font-[700] tracking-wide">{profile.code}</span>
+          </p>
         )}
       </header>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat label="Visitors" value={summary ? summary.unique_visitors.toLocaleString('en-IN') : '–'} />
-        <Stat
-          label="Orders"
-          value={summary ? summary.orders.toLocaleString('en-IN') : '–'}
-          hint={summary ? `${summary.delivered_orders} delivered` : undefined}
-        />
-        <Stat
-          label="Earned"
-          value={summary ? formatRupees(summary.commission.approved) : '–'}
-          hint={
-            summary
-              ? `${formatRupees(summary.commission.payable)} to be paid · ${formatRupees(summary.commission.pending)} pending`
-              : undefined
-          }
-        />
-        <Stat label="Sales driven" value={summary ? formatRupees(summary.revenue) : '–'} />
-      </div>
+      <Stats
+        items={[
+          { label: 'Visitors', value: summary ? summary.unique_visitors.toLocaleString('en-IN') : '–' },
+          { label: 'Orders', value: summary ? summary.orders.toLocaleString('en-IN') : '–' },
+          { label: 'Earned', value: summary ? formatRupees(summary.commission.approved) : '–' }
+        ]}
+      />
 
-      <UpdatesSection />
-      <LinksSection />
-      <CollaborationsSection />
-      <GoodiesSection />
-      <EarningsSection />
-      <PayoutsSection />
+      <UpdatesSection initial={data?.updates ?? []} />
+      <LinksSection initial={data?.links ?? []} />
+      <CollaborationsSection initial={data?.collaborations ?? []} />
+      <GoodiesSection goodies={data?.goodies ?? []} />
+      {data?.earnings && <EarningsSection initial={data.earnings} />}
+      <PayoutsSection payouts={data?.payouts ?? []} />
     </div>
   );
 };

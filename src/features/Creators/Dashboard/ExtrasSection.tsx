@@ -4,9 +4,6 @@ import {
   CreatorGoodies,
   CreatorPayout,
   CreatorUpdate,
-  getCreatorGoodies,
-  getCreatorPayouts,
-  getCreatorUpdates,
   markCreatorUpdatesRead
 } from '@/features/Creators/services/creatorApi';
 import { Card, formatRupees, Pill } from './ui';
@@ -15,37 +12,25 @@ const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
- * Recent updates from Origin (approvals, invites, dispatches, payouts). Hidden when there are none.
+ * Unread updates from Origin (approvals, invites, dispatches, payouts). Hidden when there are none.
  */
-export const UpdatesSection = () => {
-  const [updates, setUpdates] = useState<CreatorUpdate[]>([]);
+export const UpdatesSection = ({ initial }: { initial: CreatorUpdate[] }) => {
+  const [updates] = useState<CreatorUpdate[]>(() => initial.filter((item) => !item.read).slice(0, 3));
 
+  // shown once: mark them read so they don't come back next visit
   useEffect(() => {
-    getCreatorUpdates()
-      .then((items) => {
-        setUpdates(items.slice(0, 4));
-        if (items.some((item) => !item.read)) markCreatorUpdatesRead().catch(() => {});
-      })
-      .catch(() => setUpdates([]));
-  }, []);
+    if (initial.some((item) => !item.read)) markCreatorUpdatesRead().catch(() => {});
+  }, [initial]);
 
   if (updates.length === 0) return null;
 
   return (
     <Card title="Updates">
-      <ul className="space-y-3" style={body}>
+      <ul className="list-none pl-0 m-0 space-y-3" style={body}>
         {updates.map((update) => (
-          <li key={update.id} className="flex gap-3">
-            <span
-              className={`mt-2 w-2 h-2 rounded-full shrink-0 ${update.read ? 'bg-[#231f20]/15' : 'bg-[#fac510]'}`}
-              aria-hidden
-            />
-            <div>
-              <p className="text-[14px] text-[#231f20]">
-                <span className="font-[700]">{update.title}</span> · {update.body}
-              </p>
-              <p className="text-[12px] text-[#231f20]/40">{formatDate(update.created_at)}</p>
-            </div>
+          <li key={update.id}>
+            <p className="text-[14px] text-[#231f20] font-[700]">{update.title}</p>
+            <p className="text-[13px] text-[#231f20]/60">{update.body}</p>
           </li>
         ))}
       </ul>
@@ -56,20 +41,12 @@ export const UpdatesSection = () => {
 /**
  * Weekly goodies the creator was picked for. Hidden until they are picked.
  */
-export const GoodiesSection = () => {
-  const [goodies, setGoodies] = useState<CreatorGoodies[]>([]);
-
-  useEffect(() => {
-    getCreatorGoodies()
-      .then(setGoodies)
-      .catch(() => setGoodies([]));
-  }, []);
-
+export const GoodiesSection = ({ goodies }: { goodies: CreatorGoodies[] }) => {
   if (goodies.length === 0) return null;
 
   return (
     <Card title="Weekly goodies">
-      <ul className="divide-y divide-[#231f20]/10" style={body}>
+      <ul className="list-none pl-0 m-0 divide-y divide-[#231f20]/10" style={body}>
         {goodies.map((item) => (
           <li key={item.id} className="py-3 flex items-center justify-between gap-4">
             <div className="min-w-0">
@@ -95,20 +72,12 @@ export const GoodiesSection = () => {
 /**
  * Money already paid to the creator. Hidden until the first payout.
  */
-export const PayoutsSection = () => {
-  const [payouts, setPayouts] = useState<CreatorPayout[]>([]);
-
-  useEffect(() => {
-    getCreatorPayouts()
-      .then(setPayouts)
-      .catch(() => setPayouts([]));
-  }, []);
-
+export const PayoutsSection = ({ payouts }: { payouts: CreatorPayout[] }) => {
   if (payouts.length === 0) return null;
 
   return (
     <Card title="Payouts">
-      <ul className="divide-y divide-[#231f20]/10" style={body}>
+      <ul className="list-none pl-0 m-0 divide-y divide-[#231f20]/10" style={body}>
         {payouts.map((payout) => (
           <li key={payout.id} className="py-3 flex items-center justify-between gap-4">
             <div>

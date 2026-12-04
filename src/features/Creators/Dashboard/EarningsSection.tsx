@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { body } from '@/components/creators/constants';
-import { CreatorEarning, getCreatorEarnings } from '@/features/Creators/services/creatorApi';
+import { CreatorEarning, CreatorEarningsPage, getCreatorEarnings } from '@/features/Creators/services/creatorApi';
 import { Card, formatRupees, Pill } from './ui';
 
 const statusLabel = (earning: CreatorEarning) => {
@@ -10,47 +10,48 @@ const statusLabel = (earning: CreatorEarning) => {
   return earning.order_status === 'delivered' ? 'Awaiting approval' : 'Pending';
 };
 
-const EarningsSection = () => {
-  const [earnings, setEarnings] = useState<CreatorEarning[] | null>(null);
+// the first page comes with the dashboard; "Show more" fetches the next ones
+const EarningsSection = ({ initial }: { initial: CreatorEarningsPage }) => {
+  const [earnings, setEarnings] = useState<CreatorEarning[]>(initial.data);
   const [page, setPage] = useState(1);
-  const [lastPage, setLastPage] = useState(1);
+  const [lastPage, setLastPage] = useState(initial.meta.last_page);
 
   useEffect(() => {
+    if (page === 1) return;
+
     getCreatorEarnings(page)
       .then((response) => {
-        setEarnings((previous) => (page === 1 ? response.data : [...(previous || []), ...response.data]));
+        setEarnings((previous) => [...previous, ...response.data]);
         setLastPage(response.meta.last_page);
       })
-      .catch(() => setEarnings((previous) => previous || []));
+      .catch(() => setLastPage(page - 1));
   }, [page]);
 
   return (
     <Card title="Earnings">
-      {earnings === null ? (
-        <div className="h-16 rounded-[12px] bg-[#231f20]/5 animate-pulse" />
-      ) : earnings.length === 0 ? (
+      {earnings.length === 0 ? (
         <p className="text-[14px] text-[#231f20]/50" style={body}>
           Orders placed through your links will show up here.
         </p>
       ) : (
         <>
-          <ul className="divide-y divide-[#231f20]/10" style={body}>
+          <ul className="list-none pl-0 m-0 divide-y divide-[#231f20]/10" style={body}>
             {earnings.map((earning) => (
-              <li key={earning.id} className="py-3 flex items-center justify-between gap-4">
+              <li key={earning.id} className="py-4 flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-[14px] text-[#231f20] truncate">
                     {earning.link || (earning.source === 'coupon' ? 'Your coupon code' : 'Your link')}
                   </p>
-                  <p className="text-[12px] text-[#231f20]/50">
-                    {new Date(earning.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · order of{' '}
-                    {formatRupees(earning.order_value)}
+                  <p className="text-[12px] text-[#231f20]/40">
+                    {new Date(earning.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                   </p>
                 </div>
-                <div className="text-right shrink-0">
+                {/* amount and its status side by side */}
+                <div className="flex items-center gap-3 shrink-0">
                   <p
                     className={`text-[15px] tabular-nums ${earning.status === 'reversed' ? 'text-[#231f20]/40 line-through' : 'text-[#231f20]'}`}
                   >
-                    {formatRupees(earning.status === 'reversed' ? 0 : earning.amount)}
+                    {formatRupees(earning.amount)}
                   </p>
                   <Pill status={earning.status}>{statusLabel(earning)}</Pill>
                 </div>
@@ -61,7 +62,7 @@ const EarningsSection = () => {
             <button
               type="button"
               onClick={() => setPage((current) => current + 1)}
-              className="mt-4 text-[13px] text-[#231f20]/60 hover:text-[#231f20]"
+              className="mt-4 text-[13px] text-[#231f20]/50 hover:text-[#231f20]"
               style={body}
             >
               Show more

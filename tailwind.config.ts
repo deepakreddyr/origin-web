@@ -5,7 +5,9 @@ const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}'
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    // the creator dashboard lives under features and uses classes of its own
+    './src/features/Creators/**/*.{js,ts,jsx,tsx,mdx}'
   ],
   theme: {
     extend: {

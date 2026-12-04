@@ -31,7 +31,8 @@ const formSchema = z.object({
   handle: z.string().min(1, { message: 'Share your Instagram or YouTube handle.' }),
   followers: z.string().regex(/^\d*$/, { message: 'Numbers only.' }).optional(),
   interests: z.array(z.string()).min(1, { message: 'Pick at least one option.' }),
-  message: z.string().max(1000).optional()
+  message: z.string().max(1000).optional(),
+  changeNote: z.string().max(1000).optional()
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -208,7 +209,7 @@ const CreatorApplyForm = () => {
         return;
       }
 
-      setProfile(await submitCreatorApplication());
+      setProfile(await submitCreatorApplication(values.changeNote));
       setJustSubmitted(true);
     } catch (error) {
       setServerError(await apiErrorMessage(error));
@@ -292,6 +293,18 @@ const CreatorApplyForm = () => {
               <Field label="Anything else we should know about you? (optional)">
                 <textarea {...register('message')} rows={3} className={inputClass} />
               </Field>
+
+              {/* sending it again after a review: tell the reviewer what changed */}
+              {(profile?.status === 'info_requested' || profile?.status === 'rejected') && (
+                <Field label="What did you update? (optional)">
+                  <textarea
+                    {...register('changeNote')}
+                    rows={2}
+                    className={inputClass}
+                    placeholder="e.g. Added my YouTube channel and updated my follower count"
+                  />
+                </Field>
+              )}
 
               {serverError && (
                 <p className="text-[13px] text-[#C70000]" style={body}>

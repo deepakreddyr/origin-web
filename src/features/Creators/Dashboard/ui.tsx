@@ -9,6 +9,9 @@ export const formatRupees = (amount: number) =>
 export const inputClass =
   'w-full bg-white border border-[#231f20]/15 rounded-[12px] px-4 py-2.5 text-[14px] text-[#231f20] placeholder:text-[#231f20]/40 focus:outline-none focus:border-[#231f20] transition-colors';
 
+export const textButton =
+  'text-[13px] text-[#231f20]/50 hover:text-[#231f20] disabled:opacity-40 whitespace-nowrap transition-colors';
+
 export const Card = ({
   title,
   action,
@@ -18,9 +21,9 @@ export const Card = ({
   action?: React.ReactNode;
   children: React.ReactNode;
 }) => (
-  <section className="bg-white border border-[#231f20]/10 rounded-[24px] p-5 md:p-7">
+  <section className="bg-white rounded-[24px] p-6 md:p-8">
     {(title || action) && (
-      <div className="flex items-center justify-between gap-4 mb-5">
+      <div className="flex items-center justify-between gap-4 mb-6">
         {title && (
           <h2 className="text-[20px] text-[#231f20]" style={heading}>
             {title}
@@ -33,13 +36,19 @@ export const Card = ({
   </section>
 );
 
-export const Stat = ({ label, value, hint }: { label: string; value: string; hint?: string }) => (
-  <div className="bg-white border border-[#231f20]/10 rounded-[20px] px-5 py-4" style={body}>
-    <p className="text-[12px] uppercase tracking-[0.08em] text-[#231f20]/50">{label}</p>
-    <p className="mt-1 text-[26px] text-[#231f20] tabular-nums" style={heading}>
-      {value}
-    </p>
-    {hint && <p className="text-[12px] text-[#231f20]/50">{hint}</p>}
+/**
+ * A row of headline numbers, divided by hairlines.
+ */
+export const Stats = ({ items }: { items: { label: string; value: string }[] }) => (
+  <div className="grid grid-cols-3 bg-white rounded-[24px] divide-x divide-[#231f20]/10" style={body}>
+    {items.map((item) => (
+      <div key={item.label} className="px-4 py-6 md:px-8 md:py-7">
+        <p className="text-[12px] text-[#231f20]/50">{item.label}</p>
+        <p className="mt-1 text-[24px] md:text-[32px] text-[#231f20] tabular-nums" style={heading}>
+          {item.value}
+        </p>
+      </div>
+    ))}
   </div>
 );
 
@@ -52,7 +61,7 @@ const PILL_STYLES: Record<string, string> = {
 
 export const Pill = ({ status, children }: { status: string; children: React.ReactNode }) => (
   <span
-    className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] capitalize ${PILL_STYLES[status] || PILL_STYLES.reversed}`}
+    className={`inline-block shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] first-letter:uppercase ${PILL_STYLES[status] || PILL_STYLES.reversed}`}
     style={body}
   >
     {children}
@@ -70,4 +79,4 @@ export const Message = ({ title, text, action }: { title: string; text: string; 
 );
 
 export const primaryButton =
-  'inline-flex items-center justify-center bg-[#231f20] text-[#FAF7F0] rounded-full px-5 py-2.5 text-[14px] font-[700] hover:bg-black transition-colors disabled:opacity-50';
+  'inline-flex items-center justify-center bg-[#231f20] text-[#FAF7F0] rounded-[12px] px-5 py-2.5 text-[14px] font-[700] hover:bg-black transition-colors disabled:opacity-50';

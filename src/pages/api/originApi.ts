@@ -80,7 +80,8 @@ const data: Data = {
     footerLinksPrimary: [
       { text: 'Home', href: '' },
       // { text: 'About Us', href: 'about' },
-      { text: 'Shop All', href: 'shop' }
+      { text: 'Shop All', href: 'shop' },
+      { text: 'Creators', href: 'creators' }
       // { text: 'Contact', href: 'contact' }
     ],
     footerLinksSecondary: [

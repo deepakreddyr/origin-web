@@ -13,7 +13,7 @@ interface CreatorDashboardPageProps {
 const CreatorDashboardPage = ({ mainMenuItems, footerData }: CreatorDashboardPageProps) => (
   <Layout isHeaderSticky={true} hideOnScroll mainMenuItems={mainMenuItems} footerData={footerData}>
     <CustomHead title="Creator dashboard | Origin Fresh" description="Your Origin creator links and earnings." />
-    <main className="bg-[#FAF7F0] min-h-screen pt-[128px] md:pt-[120px] pb-16 px-4 md:px-6">
+    <main className="bg-[#FAF7F0] min-h-screen pt-[160px] md:pt-[120px] pb-16 px-4 md:px-6">
       <div className="max-w-[960px] mx-auto">
         <CreatorDashboard />
       </div>
