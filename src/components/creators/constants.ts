@@ -5,8 +5,9 @@ export const CREATOR_IMAGES = {
     '/assets/images/recipes/mango-popsicles.jpg',
     '/assets/images/recipes/mango-chaat.jpg'
   ],
-  goodies: '/assets/images/recipes/mango4.png'
+  community: '/assets/images/recipes/mango4.png'
 };
 
-export const heading = { fontFamily: 'Recoleta' } as const;
-export const body = { fontFamily: 'SofiaPro' } as const;
+// fixed line heights so every section shares the same rhythm
+export const heading = { fontFamily: 'Recoleta', lineHeight: 1.15 } as const;
+export const body = { fontFamily: 'SofiaPro', lineHeight: 1.6 } as const;

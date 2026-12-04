@@ -1,7 +1,17 @@
 import React from 'react';
 import { heading } from './constants';
 
-const words = ['Barter', 'Affiliate', 'Weekly goodies', 'Nano', 'Micro', 'Macro', 'Your link', 'Your cut'];
+const words = [
+  'Brand partnerships',
+  'Produce for posts',
+  'Affiliate club',
+  'Fresh drops',
+  'Nano',
+  'Micro',
+  'Macro',
+  'Good finds',
+  'Great stories'
+];
 
 const Group = ({ hidden }: { hidden?: boolean }) => (
   <div

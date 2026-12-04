@@ -1,89 +1,63 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Gift, Handshake, Link2, Sparkles } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import { body, heading } from './constants';
 import { fadeUp, stagger, viewport } from './motion';
 
 const benefits = [
   {
-    icon: Handshake,
-    title: 'Creator Partnerships',
-    tag: "Let's build something",
-    text: 'Long-term partnerships open to nano, micro and macro creators.',
-    hover: '#DDEEDD'
+    title: 'The Brand Collective',
+    tag: 'Good chemistry. Great collaborations.',
+    text: 'Work with us on exclusive launches, seasonal campaigns, special projects and longer-term creative partnerships.'
   },
   {
-    icon: Sparkles,
-    title: 'Barter Collaborations',
-    tag: 'Your content, our produce',
-    text: 'Collaborate with us through barter: fresh produce in exchange for your content.',
-    hover: '#fac510'
+    title: 'Produce for Posts',
+    tag: 'We bring the produce. You bring the plot.',
+    text: 'A selection of Origin Fresh favourites, delivered to your doorstep, in exchange for content with your own spin.'
   },
   {
-    icon: Link2,
-    title: 'Affiliate Marketing',
-    tag: 'Your link, your cut',
-    text: 'Get a unique referral link to share anywhere and earn commission on every sale.',
-    hover: '#CFE6D2'
+    title: 'The Affiliate Club',
+    tag: 'Your influence has excellent taste.',
+    text: 'Get your own referral link and earn a commission on every eligible purchase made through it.'
   },
   {
-    icon: Gift,
-    title: 'Weekly Goodies',
-    tag: "Surprise, it's fruit",
-    text: 'Selected creators receive weekly goody bags for consistent collaborations.',
-    hover: '#fac510',
-    bounce: true
+    title: 'The Fresh Drop',
+    tag: 'A little surprise. A lot of freshness.',
+    text: 'Seasonal produce boxes, early access to new arrivals and occasional surprises for selected partners.'
   }
 ];
 
 const CreatorBenefits = () => (
   <section className="px-6 py-16 md:py-24">
-    <div className="max-w-[1200px] mx-auto">
-      <SectionHeading eyebrow="The good stuff" title="Make content. Make money. Get snacks." />
+    <div className="max-w-[960px] mx-auto">
+      <SectionHeading
+        title="A few ways to make things interesting."
+        subtitle="From one-off content projects to ongoing partnerships, find a way to work with Origin Fresh that suits your style."
+      />
       <motion.div
         variants={stagger(0.12)}
         initial="hidden"
         whileInView="show"
         viewport={viewport}
-        className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2"
       >
-        {benefits.map(({ icon: Icon, title, tag, text, hover, bounce }) => (
-          <motion.div key={title} variants={fadeUp}>
-            <motion.div
-              initial="rest"
-              whileHover="hover"
-              animate="rest"
-              variants={{ rest: { y: 0, backgroundColor: '#ffffff' }, hover: { y: -8, backgroundColor: hover } }}
-              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-              className="h-full border border-[#231f20]/10 rounded-[24px] p-7 cursor-default"
-            >
-              <motion.div
-                variants={{ rest: { rotate: 0, scale: 1 }, hover: { rotate: [0, -14, 14, -8, 0], scale: 1.15 } }}
-                transition={{ duration: 0.6 }}
-                className="w-12 h-12 rounded-full bg-white/80 border border-[#231f20]/10 flex items-center justify-center"
-              >
-                <motion.span
-                  animate={bounce ? { y: [0, -4, 0] } : undefined}
-                  transition={bounce ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' } : undefined}
-                  className="flex"
-                >
-                  <Icon size={22} className="text-[#231f20]" strokeWidth={1.6} />
-                </motion.span>
-              </motion.div>
-              <p className="mt-6 text-[22px] leading-[1.2] text-[#231f20] font-[500]" style={heading}>
-                {title}
-              </p>
-              <p className="mt-1 text-[13px] italic text-[#231f20]/60" style={body}>
-                {tag}
-              </p>
-              <p className="mt-3 text-[15px] leading-[1.6] text-[#231f20]/70" style={body}>
-                {text}
-              </p>
-            </motion.div>
+        {benefits.map(({ title, tag, text }) => (
+          <motion.div key={title} variants={fadeUp} className="border-t border-[#231f20]/15 pt-6">
+            <p className="text-[24px] text-[#231f20] font-[500]" style={heading}>
+              {title}
+            </p>
+            <p className="mt-1 text-[15px] text-[#619269]" style={body}>
+              {tag}
+            </p>
+            <p className="mt-3 text-[15px] text-[#231f20]/70" style={body}>
+              {text}
+            </p>
           </motion.div>
         ))}
       </motion.div>
+      <p className="mt-12 text-center text-[13px] text-[#231f20]/50" style={body}>
+        Participation, selection and rewards are subject to programme eligibility and availability.
+      </p>
     </div>
   </section>
 );

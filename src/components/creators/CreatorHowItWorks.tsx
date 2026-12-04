@@ -1,14 +1,28 @@
 import React, { useRef } from 'react';
 import { motion, MotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import SectionHeading from './SectionHeading';
+import { ArrowRight } from 'lucide-react';
 import { body, heading } from './constants';
-import { pop, stagger, viewport } from './motion';
+import { pop, spring, stagger, viewport } from './motion';
 
 const steps = [
-  { title: 'Apply', text: 'Tell us about you and your audience.' },
-  { title: 'Get your link', text: 'Once approved, receive your unique referral link.' },
-  { title: 'Create & share', text: 'Share on your socials, or collaborate via barter.' },
-  { title: 'Earn & unwrap', text: 'Earn commission on sales and get weekly goodies.' }
+  { title: 'Say hello', text: 'Tell us who you are, what you create and where your audience finds you.' },
+  {
+    title: "Let's get acquainted",
+    text: 'Our team reviews your profile, content and audience to identify suitable opportunities.'
+  },
+  {
+    title: 'Get your fresh start',
+    text: 'Once selected, receive your creator kit, referral link where applicable and the details you need for your collaboration.'
+  },
+  {
+    title: 'Make something worth sharing',
+    text: 'Bring your ideas to life, create your content and share it with your community.'
+  },
+  {
+    title: 'Good things come around',
+    text: 'Earn through eligible affiliate referrals and explore opportunities to work with us on future projects.'
+  }
 ];
 
 // Connector from this step's circle centre to the next one; fills as the section scrolls into view.
@@ -38,14 +52,17 @@ const CreatorHowItWorks = () => {
   return (
     <section id="how" className="px-6 py-16 md:py-24 bg-white scroll-mt-24">
       <div className="max-w-[1200px] mx-auto">
-        <SectionHeading eyebrow="How it works" title="From first hello to first commission" />
+        <SectionHeading
+          title="Five steps. You're in."
+          subtitle="Here's how to get started with the Origin Fresh Creator Programme."
+        />
         <motion.ol
           ref={ref}
           variants={stagger(0.2)}
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6"
+          className="relative mt-14 grid gap-10 md:grid-cols-5 md:gap-6"
         >
           {steps.map((step, i) => (
             <li key={step.title} className="relative flex md:block gap-5">
@@ -62,13 +79,26 @@ const CreatorHowItWorks = () => {
                 <p className="text-[22px] text-[#231f20] font-[500]" style={heading}>
                   {step.title}
                 </p>
-                <p className="mt-2 text-[15px] leading-[1.6] text-[#231f20]/70" style={body}>
+                <p className="mt-2 text-[15px] text-[#231f20]/70" style={body}>
                   {step.text}
                 </p>
               </motion.div>
             </li>
           ))}
         </motion.ol>
+        <div className="mt-14 text-center">
+          <motion.a
+            href="#apply"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            transition={spring}
+            className="group inline-flex items-center justify-center gap-2 bg-[#231f20] text-[#FAF7F0] rounded-full px-8 py-3.5 text-[15px] font-[700]"
+            style={body}
+          >
+            So, where do I sign up?
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-1.5" />
+          </motion.a>
+        </div>
       </div>
     </section>
   );

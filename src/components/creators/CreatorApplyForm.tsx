@@ -19,9 +19,9 @@ import { socialUrl } from '@/features/Creators/utils/links';
 import { useCustomerSession } from '@/features/Creators/hooks/useCustomerSession';
 
 const INTERESTS: { value: CreatorInterest; label: string }[] = [
-  { value: 'barter', label: 'Barter' },
-  { value: 'affiliate', label: 'Affiliate' },
-  { value: 'goodies', label: 'Weekly goodies' }
+  { value: 'barter', label: 'Barter Collaborations' },
+  { value: 'affiliate', label: 'Affiliate Marketing' },
+  { value: 'goodies', label: 'Product Gifting & Fresh Drops' }
 ];
 
 const formSchema = z.object({
@@ -190,7 +190,7 @@ const CreatorApplyForm = () => {
 
   const showStatus = profile && ['pending', 'approved', 'suspended'].includes(profile.status);
 
-  let buttonLabel = 'Submit application';
+  let buttonLabel = "Let's make it fresh";
   if (isSubmitting) buttonLabel = 'Submitting…';
   else if (isLoggedIn === false) buttonLabel = 'Log in to apply';
   else if (profile && profile.status !== 'draft') buttonLabel = 'Update and resubmit';
@@ -199,9 +199,8 @@ const CreatorApplyForm = () => {
     <section id="apply" className="px-6 py-16 md:py-24 bg-white scroll-mt-24">
       <div className="max-w-[640px] mx-auto">
         <SectionHeading
-          eyebrow="Join us"
-          title="Apply to be an Origin creator"
-          subtitle="Takes two minutes. We'll get back to you within a few days."
+          title="Well, this is a fresh beginning."
+          subtitle="We'd love to know what makes you, you. Tell us a little about yourself, your content and what you'd like to explore with Origin Fresh."
         />
 
         <div className="mt-10 bg-[#FAF7F0] border border-[#231f20]/10 rounded-[28px] p-6 md:p-10">
@@ -218,10 +217,10 @@ const CreatorApplyForm = () => {
                 </div>
               )}
 
-              <Field label="Full name" error={errors.name?.message}>
+              <Field label="Your name" error={errors.name?.message}>
                 <input {...register('name')} className={inputClass} placeholder="Your name" />
               </Field>
-              <Field label="Email" error={errors.email?.message}>
+              <Field label="Email address" error={errors.email?.message}>
                 <input {...register('email')} type="email" className={inputClass} placeholder="you@email.com" />
               </Field>
 
@@ -232,16 +231,16 @@ const CreatorApplyForm = () => {
                     <option value="youtube">YouTube</option>
                   </select>
                 </Field>
-                <Field label="Handle or profile link" error={errors.handle?.message}>
+                <Field label="Your handle or profile link" error={errors.handle?.message}>
                   <input {...register('handle')} className={inputClass} placeholder="@yourhandle" />
                 </Field>
               </div>
-              <Field label="Followers (optional)" error={errors.followers?.message}>
+              <Field label="Your current audience size (optional)" error={errors.followers?.message}>
                 <input {...register('followers')} inputMode="numeric" className={inputClass} placeholder="e.g. 12000" />
               </Field>
 
               <fieldset style={body}>
-                <legend className="mb-2 text-[13px] font-[700] text-[#231f20]">I'm interested in</legend>
+                <legend className="mb-2 text-[13px] font-[700] text-[#231f20]">What catches your eye?</legend>
                 <div className="flex flex-wrap gap-2">
                   {INTERESTS.map((option) => (
                     <label key={option.value} className="cursor-pointer">
@@ -262,7 +261,7 @@ const CreatorApplyForm = () => {
                 )}
               </fieldset>
 
-              <Field label="Anything else? (optional)">
+              <Field label="Anything else we should know about you? (optional)">
                 <textarea {...register('message')} rows={3} className={inputClass} />
               </Field>
 
@@ -282,6 +281,10 @@ const CreatorApplyForm = () => {
               >
                 {buttonLabel}
               </motion.button>
+              <p className="text-center text-[12px] text-[#231f20]/50" style={body}>
+                By submitting, you agree to be contacted by Origin Fresh regarding creator collaborations and programme
+                updates. Your information will be handled in accordance with our Privacy Policy.
+              </p>
               {isLoggedIn === false && (
                 <p className="text-center text-[12px] text-[#231f20]/50" style={body}>
                   Uses your Origin login, so there's no separate account. Your answers stay here while you log in.
