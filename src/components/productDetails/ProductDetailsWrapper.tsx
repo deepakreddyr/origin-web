@@ -10,6 +10,7 @@ import { useAtom } from 'jotai';
 import { addressAtom } from '@/features/Address/context/atoms';
 import ItemCard from '../shared/ItemCard';
 import AddItemBtn from '../shared/AddItemBtn/AddItemBtn';
+import WaitlistButton from '../shared/WaitlistButton';
 import AboutTheProduct from './AboutTheProduct';
 import ProductDetailsPageLoader from '../skeletonLoaders/shop/ProductDetailsPageLoader';
 import { useMediaQuery } from '@/utilities/hooks/useMediaQuery';
@@ -77,6 +78,8 @@ interface ProductItem {
   };
   is_greyed: boolean;
   is_available: boolean;
+  is_waitlist?: boolean;
+  show_waitlist_button?: boolean;
   is_orderable: boolean;
   multiple_uoms: UOM[];
   category_name?: string;
@@ -569,8 +572,8 @@ const ProductDetailsWrapper = () => {
       const addressFromLs = getAddressAndStoreId();
       const storeId = addressFromLs?.store_id;
 
-      // Check for inconsistent session state: must have both or neither
-      if ((token && !storeId) || (!token && storeId)) {
+      // Check for inconsistent session state: logged in users MUST have a storeId
+      if (token && !storeId) {
         console.warn('Inconsistent session state detected on PDP. Clearing session.');
         localStorage.clear();
         sessionStorage.clear();
@@ -589,18 +592,20 @@ const ProductDetailsWrapper = () => {
       let additionalHeaders: Record<string, string> = {};
       let apiUrl: string;
 
-      if (token) {
+      if (token && loginDetails.isLogin) {
         apiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + protectedUrl['searchForProduct'] + `/${query.id}`;
         additionalHeaders = {
           'store-id': String(storeId)
         };
       } else {
         apiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['searchForProduct'] + `/${query.id}`;
-        // if (addressFromLs) {
-        //   additionalHeaders = {
-        //     'store-id': addressFromLs.store_id
-        //   };
-        // }
+      }
+
+      const finalStoreId = storeId || localStorage.getItem('store-id');
+      if (finalStoreId && finalStoreId !== 'null') {
+        additionalHeaders = {
+          'store-id': String(finalStoreId)
+        };
       }
 
       const successHandler = (data: any) => {
@@ -847,7 +852,13 @@ const ProductDetailsWrapper = () => {
                     <div
                       className={`${!defaultUOM?.is_available || !productDetails.item.is_available ? 'w-auto' : ''} rounded-full`}
                     >
-                      {!defaultUOM?.is_available || !productDetails.item.is_available ? (
+                      {productDetails.item.show_waitlist_button ? (
+                        <WaitlistButton
+                          itemId={productDetails.item.id}
+                          isWaitlist={productDetails.item.is_waitlist}
+                          size="pdp"
+                        />
+                      ) : !defaultUOM?.is_available || !productDetails.item.is_available ? (
                         <button
                           type="button"
                           disabled={isNotified}
@@ -946,7 +957,13 @@ const ProductDetailsWrapper = () => {
                       <div
                         className={`${!defaultUOM?.is_available || !productDetails.item.is_available ? 'w-auto' : ''} rounded-full`}
                       >
-                        {!defaultUOM?.is_available || !productDetails.item.is_available ? (
+                        {productDetails.item.show_waitlist_button ? (
+                          <WaitlistButton
+                            itemId={productDetails.item.id}
+                            isWaitlist={productDetails.item.is_waitlist}
+                            size="pdp"
+                          />
+                        ) : !defaultUOM?.is_available || !productDetails.item.is_available ? (
                           <button
                             type="button"
                             disabled={isNotified}
