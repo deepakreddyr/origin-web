@@ -163,6 +163,8 @@ const Cart = () => {
   // ----------------------------
 
   const fetchCartItemsFromApi = () => {
+    // skip-login users have no session, so never hit the authenticated cart API for them
+    if (!loginDetails.isLogin) return;
     const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + protectedUrl['getCartItems'];
     const addressFromLs = getAddressAndStoreId();
     const additionalHeaders = addressFromLs ? { 'store-id': addressFromLs.store_id } : {};
