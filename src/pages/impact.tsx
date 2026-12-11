@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Head from 'next/head';
+import CustomHead from '@/components/shared/CustomHead';
 
 // If your images live somewhere else, just change this one constant.
 const IMG_BASE = '/assets/images/impact';
@@ -109,9 +110,11 @@ export default function ImpactPage() {
 
   return (
     <>
+      <CustomHead
+        title="Impact Report 2026 | Origin Fresh"
+        description="See how Origin Fresh supports farmers, reduces food waste and delivers fresh produce responsibly. Read our 2026 impact report."
+      />
       <Head>
-        <title>Impact Report 2026 — Origin Fresh</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

@@ -30,12 +30,13 @@ import ScrollReveal from '@/components/shared/ScrollReveal';
 interface HomeProps {
   mainMenuItems: MainMenuType[];
   footerData: FooterDataType;
+  initialShopData?: any[] | null;
 }
 
 const ShopPage = (props: HomeProps) => {
-  const { mainMenuItems, footerData } = props;
+  const { mainMenuItems, footerData, initialShopData } = props;
   const isMobile = useMediaQuery(650);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialShopData?.length);
   const [showDownloadApp, setShowDownloadApp] = useState(false);
   const [downloadAppReady, setDownloadAppReady] = useState(false);
   const [videosPreloaded, setVideosPreloaded] = useState(false);
@@ -49,7 +50,8 @@ const ShopPage = (props: HomeProps) => {
   const loginDetails = useSelector((state: any) => state.loginDetails);
 
   // console.log(filteredCategories,"Category");
-  const { categories } = filteredCategories;
+  // Server-rendered default-store data is used until the client fetch (with the visitor's store-id) fills redux.
+  const categories = filteredCategories.categories?.length ? filteredCategories.categories : initialShopData;
   const mainCategoryData = categories?.find((item: any) => item.type === 'main-category')?.data || [];
   const subCategories = categories?.filter((item: any) => item.type !== 'main-category');
   const featureditemdata = categories?.find((item: any) => item.type === 'featured-item')?.data || [];
@@ -172,6 +174,7 @@ const ShopPage = (props: HomeProps) => {
 
   const LoadedUI = () => (
     <div className="flex flex-col items-center pb-[2vw] mob:pb-[10vw] mob:pt-[25vw] overflow-hidden">
+      <h1 className="sr-only">Shop Fresh Fruits, Vegetables and Organic Produce</h1>
       <div className="w-full relative overflow-hidden m-0 p-0">
         {/* <ShopHeroSingle />
         <FeatureStrip /> */}
@@ -225,16 +228,25 @@ const ShopPage = (props: HomeProps) => {
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async () => {
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
+    const [response, shopResponse] = await Promise.all([
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+      // Public skip-login endpoint: no token or store-id needed, returns default-store catalogue.
+      fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getShopDetails']).catch(() => null)
+    ]);
     const originApiData = await response.json();
+    const shopJson = shopResponse?.ok ? await shopResponse.json().catch(() => null) : null;
+
+    // Same HTML for every visitor (personalisation happens client-side), so it is safe to cache at the edge.
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
 
     const { mainMenuItems, footerData } = originApiData;
     return {
       props: {
         mainMenuItems,
-        footerData
+        footerData,
+        initialShopData: shopJson?.data ?? null
       }
     };
   } catch (error) {
@@ -242,7 +254,8 @@ export const getServerSideProps: GetServerSideProps = async () => {
     return {
       props: {
         mainMenuItems: [],
-        footerData: {}
+        footerData: {},
+        initialShopData: null
       }
     };
   }

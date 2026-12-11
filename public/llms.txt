@@ -1,0 +1,19 @@
+# Origin Fresh
+
+> Origin Fresh delivers fresh fruits, vegetables, organic and exotic produce sourced directly from farms, to your doorstep.
+
+## Key pages
+- [Home](https://originfresh.in/): Fresh produce delivered to your doorstep
+- [Shop all](https://originfresh.in/shop): Browse all categories and products
+- [About us](https://originfresh.in/about): Our story, farms and sourcing approach
+- [Impact report](https://originfresh.in/impact): Farmer and sustainability impact
+- [Organic certifications](https://originfresh.in/organiccertifications): Verified organic and residue-free certifications
+- [Subscription](https://originfresh.in/subscription): Weekly fruit subscription
+
+## Policies
+- [Refund policy](https://originfresh.in/refund-policy)
+- [Privacy policy](https://originfresh.in/privacy-policy)
+- [Terms and conditions](https://originfresh.in/terms-and-conditions)
+
+## Contact
+- Email: support@originfresh.in

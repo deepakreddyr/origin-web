@@ -108,7 +108,7 @@ const SidebarWrapper = (props: Props) => {
 
             {/* Center Section: Title */}
             <div className="flex-grow flex flex-col justify-center">
-              <h1 className="text-[1.67vw] mob:text-[5vw] font-bold leading-tight">{headerTitle}</h1>
+              <h2 className="text-[1.67vw] mob:text-[5vw] font-bold leading-tight">{headerTitle}</h2>
               {headerTitle === 'Apply Coupon' && (
                 <p className="text-[.83vw] pt-[5px] mob:text-[3vw] font-medium text-[#747474]">₹{cart.totalPrice}</p>
               )}

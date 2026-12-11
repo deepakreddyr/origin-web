@@ -54,6 +54,14 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: `/:path*`,
+        headers: [
+          { key: `Strict-Transport-Security`, value: `max-age=31536000; includeSubDomains` },
+          { key: `Referrer-Policy`, value: `strict-origin-when-cross-origin` },
+          { key: `Permissions-Policy`, value: `camera=(), microphone=(), geolocation=(self)` }
+        ]
+      },
+      {
         source: `/.well-known/assetlinks.json`,
         headers: [
           { key: `Content-Type`, value: `application/json` },
@@ -77,8 +85,19 @@ const nextConfig = {
     ];
   },
 
+  async rewrites() {
+    return [{ source: `/sitemap.xml`, destination: `/sitemap/sitemap.xml` }];
+  },
+
   async redirects() {
     return [
+      // Canonical host: send www straight to the apex over https in one hop
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.originfresh.in' }],
+        destination: 'https://originfresh.in/:path*',
+        permanent: true
+      },
       // Invoice redirect - handle ?i=invoiceId parameter
       {
         source: '/',

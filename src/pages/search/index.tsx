@@ -22,6 +22,7 @@ import notifymeSvg from '/public/assets/svg/notifyme.svg';
 import { useSendDataToApi } from '@/utilities/hooks/useSendDataToApi';
 import { protectedUrl } from '@/url';
 import { setIsSidebarOpen, setTabType } from '@/store/slice/loginSlice';
+import CustomHead from '@/components/shared/CustomHead';
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
 // --- END ASSUMED IMPORT ---
 
@@ -378,6 +379,7 @@ const SearchResults = (props: HomeProps) => {
       search={true}
       useTopPadding={true}
     >
+      <CustomHead title="Search | Origin Fresh" noIndex />
       <div className="min-h-screen">
         {/* Search Results */}
         <div className="max-w-[90vw] mx-auto px-[2vw] py-[3vw] mob:py-[6vw]">

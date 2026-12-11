@@ -1,7 +1,7 @@
-import React from "react";
-import Head from "next/head";
-import Refund from "@/components/Refund";
-import CustomHead from "@/components/shared/CustomHead";
+import React from 'react';
+import Head from 'next/head';
+import Refund from '@/components/Refund';
+import CustomHead from '@/components/shared/CustomHead';
 
 const RefundPolicyPage = () => {
   return (
@@ -9,7 +9,7 @@ const RefundPolicyPage = () => {
       <CustomHead
         title="Refund Policy | Origin Fresh"
         description="Our Return and Refund Policy forms are part of and must be read in conjunction with the website’s Terms and Conditions."
-        canonical="https://originfresh.in/return-refund"
+        canonical="https://originfresh.in/refund-policy"
       />
       <Head>
         <script type="application/ld+json">

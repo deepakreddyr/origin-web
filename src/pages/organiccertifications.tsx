@@ -15,6 +15,7 @@ const OrganicCertificationsPage: React.FC = () => {
       />
 
       <div className="min-h-screen bg-[#F7F5EE]">
+        <h1 className="sr-only">Origin Fresh Organic Certifications</h1>
         <div className="max-w-4xl mx-auto p-3 sm:p-6 pb-20 pt-6 sm:pt-10">
           <div className="bg-white shadow-xs border border-gray-200 rounded-2xl overflow-hidden flex flex-col items-center">
             {images.map((src, index) => (

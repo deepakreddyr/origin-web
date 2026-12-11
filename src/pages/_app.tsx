@@ -25,7 +25,13 @@ const clearCacheAndReload = async () => {
   // console.log("Current app version in storage:", currentVersion);
   // console.log("Latest APP_VERSION:", APP_VERSION);
 
-  if (currentVersion === null || currentVersion !== APP_VERSION) {
+  // First visit (and crawlers): nothing stale to clear, so just record the version instead of wiping storage and reloading.
+  if (currentVersion === null) {
+    localStorage.setItem('appVersion', APP_VERSION);
+    return;
+  }
+
+  if (currentVersion !== APP_VERSION) {
     try {
       // Clear all caches
       if ('caches' in window) {
@@ -203,7 +209,7 @@ export default function App({ Component, pageProps, ...rest }: AppProps) {
       <LocalizationProvider dateAdapter={AdapterLuxon}>
         <Head>
           {/* Viewport in _app.tsx as a consistent baseline */}
-          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="facebook-domain-verification" content="q77s4fiszg62fum8j7jzvzfspb43r2" />
         </Head>
 
@@ -213,8 +219,25 @@ export default function App({ Component, pageProps, ...rest }: AppProps) {
         <Script
           id="google-maps"
           src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_MAP_KEY}&libraries=places`}
+          strategy="lazyOnload"
           onLoad={() => setIsGMapLoaded(true)}
         />
+
+        {/* Meta Pixel */}
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`
+          !function(f,b,e,v,n,t,s)
+          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s)}(window, document,'script',
+          'https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init', '637574582695341');
+          fbq('track', 'PageView');
+        `}
+        </Script>
 
         {/* Razorpay */}
         <Script

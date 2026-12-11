@@ -491,7 +491,7 @@ const TermsAndConditions = () => {
             other sensitive information with anyone claiming to be a Company representative. Company or its authorised
             representatives will NEVER ask You to share the aforesaid details. Beware of fraudsters and please report
             incidents immediately to Your bank, the nearest police station and at{' '}
-            <a href="  https://cybercrime.gov.in/."> https://cybercrime.gov.in/.</a>
+            <a href="https://cybercrime.gov.in/">https://cybercrime.gov.in/</a>
           </p>
           <p>
             <strong>8.3.2.</strong> For assistance on a Origin Fresh order or refund related issues, click on the ‘Get

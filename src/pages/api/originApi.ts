@@ -52,18 +52,10 @@ const data: Data = {
     {
       label: 'Shop All',
       submenu: [
-        { label: 'Essentials', link: '/shop-all/essentials' },
-        { label: 'Fresh Fruits', link: '/shop-all/fresh-fruits' },
-        { label: 'Cut/Grated', link: '/shop-all/cut-grated' },
-        { label: 'Indian Shop', link: '/shop-all/indian-shop' },
-        { label: 'Essentials', link: '/shop-all/essentials' },
-        { label: 'Fresh Fruits', link: '/shop-all/fresh-fruits' },
-        { label: 'Cut/Grated', link: '/shop-all/cut-grated' },
-        { label: 'Indian Shop', link: '/shop-all/indian-shop' },
-        { label: 'Essentials', link: '/shop-all/essentials' },
-        { label: 'Fresh Fruits', link: '/shop-all/fresh-fruits' },
-        { label: 'Cut/Grated', link: '/shop-all/cut-grated' },
-        { label: 'Indian Shop', link: '/shop-all/indian-shop' }
+        { label: 'Essentials', link: '/shop' },
+        { label: 'Fresh Fruits', link: '/shop' },
+        { label: 'Cut/Grated', link: '/shop' },
+        { label: 'Indian Shop', link: '/shop' }
       ],
       link: '/shop'
     },

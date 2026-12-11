@@ -434,26 +434,34 @@ const ImageGallery: React.FC<{
   );
 };
 
-const ProductDetailsWrapper = () => {
+interface ProductDetailsWrapperProps {
+  // Default-store product payload fetched in getServerSideProps so SEO tags and content are in the server HTML.
+  initialProductDetails?: any;
+}
+
+const ProductDetailsWrapper = ({ initialProductDetails }: ProductDetailsWrapperProps = {}) => {
   const mobile = useMediaQuery(768);
-  const [productDetails, setProductDetails] = useState<ProductDetails>({
-    item: {
-      id: 0,
-      item_code: '',
-      name: '',
-      image: '',
-      tag_url: null,
-      bg_color: '',
-      navigation: { to: '' },
-      is_greyed: false,
-      is_available: true,
-      is_orderable: false,
-      multiple_uoms: []
-    },
-    info: { info: [] },
-    upsell_items: [],
-    combo_items: [],
-    isLoading: true
+  const [productDetails, setProductDetails] = useState<ProductDetails>(() => {
+    const defaults: ProductDetails = {
+      item: {
+        id: 0,
+        item_code: '',
+        name: '',
+        image: '',
+        tag_url: null,
+        bg_color: '',
+        navigation: { to: '' },
+        is_greyed: false,
+        is_available: true,
+        is_orderable: false,
+        multiple_uoms: []
+      },
+      info: { info: [] },
+      upsell_items: [],
+      combo_items: [],
+      isLoading: true
+    };
+    return initialProductDetails?.item ? { ...defaults, ...initialProductDetails, isLoading: false } : defaults;
   });
 
   // Max Quantity Toast State
@@ -676,20 +684,28 @@ const ProductDetailsWrapper = () => {
   const productDescription = rawDescription.trim() ? rawDescription : '';
 
   // SEO Logic
-  const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://origin.com';
+  const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'https://originfresh.in';
   const cleanPath = router.asPath.split('?')[0];
-  const currentUrl = `${frontendUrl}${cleanPath}`;
+  // Canonical product URL follows the slug scheme used by ItemCard (/{name-slug}/{id}), so any
+  // other slug that resolves to the same id does not become a duplicate page.
+  const currentUrl =
+    productDetails.item.id && productDetails.item.name && !isMangoPage
+      ? `${frontendUrl}/${encodeURIComponent(productDetails.item.name.replace(/ /g, '-').toLowerCase())}/${productDetails.item.id}`
+      : `${frontendUrl}${cleanPath}`;
 
   const seoData = {
     title: `${productDetails.item.name || 'Product'} - Buy Online`,
     description: (
-      productDescription ||
-      `Buy ${productDetails.item.name} online. Fresh and high-quality products delivered to your doorstep.`
+      productDescription
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim() || `Buy ${productDetails.item.name} online. Fresh and high-quality products delivered to your doorstep.`
     ).substring(0, 155),
     image:
       (isMangoPage ? productDetails.item.website_image : null) ||
       productDetails.item.image ||
-      `${frontendUrl}/assets/logo.svg`,
+      `${frontendUrl}/assets/images/Web_Banner_OG.png`,
     price: defaultUOM?.price || 0,
     currency: 'INR',
     availability: productDetails.item.is_available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
@@ -704,7 +720,7 @@ const ProductDetailsWrapper = () => {
   const productStructuredData = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
-    name: seoData.title,
+    name: productDetails.item.name,
     image: seoData.image,
     description: seoData.description,
     sku: productDetails.item.item_code || productDetails.item.id,
@@ -712,15 +728,17 @@ const ProductDetailsWrapper = () => {
       '@type': 'Brand',
       name: 'Origin Fresh'
     },
-    offers: {
-      '@type': 'Offer',
-      url: seoData.url,
-      priceCurrency: seoData.currency,
-      price: seoData.price,
-      priceValidUntil: priceValidUntil.toISOString().split('T')[0],
-      availability: seoData.availability,
-      itemCondition: 'https://schema.org/NewCondition'
-    }
+    ...(seoData.price > 0 && {
+      offers: {
+        '@type': 'Offer',
+        url: seoData.url,
+        priceCurrency: seoData.currency,
+        price: seoData.price,
+        priceValidUntil: priceValidUntil.toISOString().split('T')[0],
+        availability: seoData.availability,
+        itemCondition: 'https://schema.org/NewCondition'
+      }
+    })
   };
 
   // JSON-LD: BreadcrumbList

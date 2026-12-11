@@ -17,6 +17,7 @@ import { OriginRightArrow } from '@/Icons/OriginIcons';
 import JoinCultSection from '@/components/OriginGrids/JoinCultSection';
 import PrimaryFeature from '@/components/OriginGrids/PrimaryFeature';
 import { UspCard } from '@/components/Cards';
+import Head from 'next/head';
 import CustomHead from '@/components/shared/CustomHead';
 import { ShopHeroSingle } from '@/components/ShopV2/ShopHero';
 import ImageBannerCarousel from '@/components/ShopV2/ImageBannerCarousel';
@@ -47,6 +48,29 @@ interface HomeProps {
   initialHomepageData: any;
 }
 
+const organizationStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Origin Fresh',
+  url: 'https://originfresh.in',
+  logo: 'https://originfresh.in/android-chrome-512x512.png',
+  email: 'support@originfresh.in',
+  telephone: '+91 9900508216',
+  sameAs: ['https://www.instagram.com/originfresh.in', 'https://www.linkedin.com/company/origin-fresh-tech/']
+};
+
+const websiteStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Origin Fresh',
+  url: 'https://originfresh.in',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://originfresh.in/search?q={search_term_string}',
+    'query-input': 'required name=search_term_string'
+  }
+};
+
 const Home = ({
   uspCardsData,
   categories,
@@ -60,8 +84,10 @@ const Home = ({
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
   const isTablet = useMediaQuery(theme.breakpoints.down('md'));
-  const [homepageData, setHomepageData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  // Seeded from getServerSideProps (public default-store data) so the server HTML has real content;
+  // the effect below still refetches with the visitor's store-id.
+  const [homepageData, setHomepageData] = useState<any>(initialHomepageData ?? null);
+  const [loading, setLoading] = useState(!initialHomepageData);
   const [fetchError, setFetchError] = useState(false);
   const getDataFromApi = useGetDataFromApi();
   const loginDetails = useSelector((state: any) => state.loginDetails);
@@ -130,6 +156,16 @@ const Home = ({
           title="Origin Fresh | Fresh Produce Delivered to Your Doorstep"
           description="Shop for the freshest organic fruits, vegetables, and exotic produce at Origin Fresh. Quality guaranteed, delivered straight to your home."
         />
+        <Head>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationStructuredData) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteStructuredData) }}
+          />
+        </Head>
         {/* <OriginHero /> */}
         {/* <ShopHeroSingle
           bannerData={[
@@ -266,7 +302,7 @@ const Home = ({
                     </ScrollUnderline>
                   </a>
                 }
-                titleVariant={isMobile ? 'h4' : 'h1'}
+                titleVariant={isMobile ? 'h4' : 'h2'}
                 titleClass="font-[Recoleta] !font-bold !leading-[1.1] "
                 description={`Everyone has a right to fresh, authentic <br/ className="mob:hidden"> flavours. But only a few fight for it. Origin&nbsp;Fresh is for those&nbsp;who&nbsp;do.`}
                 descriptionClass="md:!text-[1.614vw] !leading-[1.25]"
@@ -374,10 +410,17 @@ const Home = ({
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async () => {
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
+    const [response, homepageResponse] = await Promise.all([
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+      // Public skip-login endpoint: no token or store-id needed, returns default-store homepage data.
+      fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getHomepage']).catch(() => null)
+    ]);
     const originApiData = await response.json();
+    const homepageJson = homepageResponse?.ok ? await homepageResponse.json().catch(() => null) : null;
+    // Same HTML for every visitor (personalisation happens client-side), so it is safe to cache at the edge.
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
     const { uspCardsData, categories, products, blogs, testimonials, mainMenuItems, footerData } = originApiData;
     return {
       props: {
@@ -388,7 +431,7 @@ export const getServerSideProps: GetServerSideProps = async () => {
         testimonials,
         mainMenuItems,
         footerData,
-        initialHomepageData: null
+        initialHomepageData: homepageJson?.data ?? null
       }
     };
   } catch (error) {

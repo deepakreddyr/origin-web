@@ -161,9 +161,9 @@ const CategorySection = () => {
     <>
       {combinedCategoryList.length > 0 && (
         <div className="px-[7vw]">
-          <h1 className="font-[Recoleta] text-start font-semibold text-[2.08vw] mob:text-[5.1vw] pb-[2.1vw]">
+          <h2 className="font-[Recoleta] text-start font-semibold text-[2.08vw] mob:text-[5.1vw] pb-[2.1vw]">
             Shop by category
-          </h1>
+          </h2>
           {mobile ? mobUI() : webUI()}
         </div>
       )}

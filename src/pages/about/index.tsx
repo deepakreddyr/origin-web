@@ -54,7 +54,7 @@ const AboutUsPage = (props: any) => {
     <Layout isHeaderSticky={true} mainMenuItems={mainMenuItems} footerData={footerData}>
       <CustomHead
         title="About Us | Origin Fresh"
-        description="Learn about our commitment to bringing fresh, high-quality produce to your table. We focus on sustainability and quality."
+        description="Origin Fresh partners directly with farms across India and the world to deliver fresh, high-quality, sustainably grown produce to your table. Meet the team and the story behind Origin Fresh."
       />
       <div className="">
         <Hero />

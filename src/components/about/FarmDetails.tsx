@@ -54,9 +54,9 @@ const FarmDetails = () => {
           <div className="flex flex-row mob:flex-col justify-between items-start w-full gap-[2vw] mob:gap-[8vw]">
             {/* Left Headline */}
             <div className="w-[40vw] mob:w-full">
-              <h1 className="font-[Recoleta] text-[4.4vw] mob:text-[10vw] leading-[1.1] font-semibold text-[#231F20]">
+              <h2 className="font-[Recoleta] text-[4.4vw] mob:text-[10vw] leading-[1.1] font-semibold text-[#231F20]">
                 A lot is <br className="mob:hidden" /> going wrong <br className="mob:hidden" /> in the world.
-              </h1>
+              </h2>
             </div>
 
             {/* Right Content */}

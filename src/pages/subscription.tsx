@@ -57,6 +57,7 @@ const SubscriptionPage = ({ mainMenuItems, footerData }: SubscriptionPageProps) 
       />
 
       <main className="bg-[#FAF7F0] min-h-screen pt-[64px] md:pt-[100px]">
+        <h1 className="sr-only">Origin Fresh Fruit Subscription Challenge: 7 Days, 7 Fruits</h1>
         <SubscriptionHeader item={subscriptionItem} maxQty={maxQty} />
         <SubscriptionHero />
         <SubscriptionSplit />

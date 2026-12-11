@@ -53,9 +53,9 @@ const HomeCategorySection = ({ categories, blendsCategory, loading, title }: Hom
       <div className="w-[92vw] md:w-[80vw] mx-auto">
         {title && (
           <div className="w-full mb-[2.1vw] mob:mb-[4vw]">
-            <h1 className="font-Stinger text-start font-semibold text-[2.5vw] mob:text-[7vw] text-[#231F20]">
+            <h2 className="font-Stinger text-start font-semibold text-[2.5vw] mob:text-[7vw] text-[#231F20]">
               {title}
-            </h1>
+            </h2>
           </div>
         )}
 

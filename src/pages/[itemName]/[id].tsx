@@ -1,6 +1,6 @@
 import Layout from '@/components/Layout';
 import ProductDetailsWrapper from '@/components/productDetails/ProductDetailsWrapper';
-import { mainApiUrl, protectedUrl, unprotectedUrl } from '@/url';
+import { unprotectedUrl } from '@/url';
 import { useMediaQuery } from '@/utilities/hooks/useMediaQuery';
 import { GetServerSideProps } from 'next';
 import CategorySection from '@/components/ShopV2/CategorySection';
@@ -38,52 +38,64 @@ interface ProductDetailPageProps {
   mainMenuItems: any[];
   footerData: any;
   initialProductDetails: any;
-  seoData: {
-    title: string;
-    description: string;
-    image: string;
-    price: number;
-    currency: string;
-    availability: string;
-    url: string;
-  };
 }
 
 const ProductDetailPage = (props: ProductDetailPageProps) => {
-  const { mainMenuItems, footerData, initialProductDetails, seoData } = props;
+  const { mainMenuItems, footerData, initialProductDetails } = props;
   const mobile = useMediaQuery(600);
 
   return (
-    <Layout mainMenuItems={mainMenuItems} footerData={footerData} isHeaderSticky={mobile ? false : true} useTopPadding={true}>
-      <ProductDetailsWrapper />
-      {/* <div className='mb-[25px]'>
-        <CategorySection />
-      </div> */}
+    <Layout
+      mainMenuItems={mainMenuItems}
+      footerData={footerData}
+      isHeaderSticky={mobile ? false : true}
+      useTopPadding={true}
+    >
+      <ProductDetailsWrapper initialProductDetails={initialProductDetails} />
     </Layout>
   );
 };
 
+export const getServerSideProps: GetServerSideProps = async ({ params, res }) => {
+  const id = String(params?.id ?? '');
 
-export const getServerSideProps: GetServerSideProps = async () => {
+  // Product ids are numeric; anything else (e.g. /shop-all/fresh-fruits) is not a product page.
+  if (!/^\d+$/.test(id)) {
+    return { notFound: true };
+  }
 
-  // console.log("hello");
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const [menuResponse, productResponse] = await Promise.all([
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+      // Public skip-login endpoint: works without a token or store-id, so crawlers get default-store data.
+      fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['searchForProduct']}/${id}`)
+    ]);
 
+    if (productResponse.status === 404) {
+      return { notFound: true };
+    }
+
+    const originApiData = await menuResponse.json();
     const { mainMenuItems, footerData } = originApiData;
+    const productData = productResponse.ok ? await productResponse.json() : null;
+
+    // Same HTML for every visitor (personalisation happens client-side), so it is safe to cache at the edge.
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+
     return {
       props: {
         mainMenuItems,
-        footerData
+        footerData,
+        initialProductDetails: productData?.data ?? null
       }
     };
   } catch (error) {
-    console.error('Error fetching USP card data:', error);
+    console.error('Error fetching product page data:', error);
     return {
       props: {
         mainMenuItems: [],
-        footerData: {}
+        footerData: {},
+        initialProductDetails: null
       }
     };
   }

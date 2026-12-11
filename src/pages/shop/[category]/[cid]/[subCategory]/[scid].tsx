@@ -15,6 +15,7 @@ import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import * as gtag from '@/utilities/gtag';
 import { trackEvent } from '@/utilities/analytics';
 import { AnalyticsEvents } from '@/utilities/analyticsEvents';
+import Head from 'next/head';
 import { protectedUrl, unprotectedUrl } from '@/url';
 import { useAtom } from 'jotai';
 import { addressAtom } from '@/features/Address/context/atoms';
@@ -40,6 +41,8 @@ import CustomHead from '@/components/shared/CustomHead';
 interface HomeProps {
   mainMenuItems: MainMenuType[];
   footerData: FooterDataType;
+  initialItems?: any[] | null;
+  subCategoryName?: string | null;
 }
 
 interface FiltersType {
@@ -100,6 +103,13 @@ interface FeaturedItemType {
   upsell_items: any[];
 }
 
+const toTitleCase = (slug: string) =>
+  slug
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
 const ShopDetails = (props: HomeProps) => {
   const mobile = useMediaQuery(600);
 
@@ -112,7 +122,7 @@ const ShopDetails = (props: HomeProps) => {
 
   const [featuredItem, setFeaturedItem] = useState<FeaturedItemType | null>(null);
 
-  const { mainMenuItems, footerData } = props;
+  const { mainMenuItems, footerData, initialItems, subCategoryName } = props;
   const dispatch = useDispatch();
   const router = useRouter();
   const { query, isReady } = router;
@@ -222,19 +232,48 @@ const ShopDetails = (props: HomeProps) => {
     }
   }, []);
 
+  const categoryName = toTitleCase(String(query.category || ''));
+  const seoLabel =
+    subCategoryName && subCategoryName !== categoryName ? `${subCategoryName} - ${categoryName}` : categoryName;
+  const seoTitle = `${seoLabel} | Origin Fresh`;
+  const seoDescription = `Buy fresh ${seoLabel} online at Origin Fresh. Farm-fresh quality delivered to your doorstep.`;
+  const itemListStructuredData = initialItems?.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: seoLabel,
+        itemListElement: initialItems.slice(0, 50).map((item: any, index: number) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `https://originfresh.in/${encodeURIComponent(String(item.name).replace(/ /g, '-').toLowerCase())}/${item.id}`,
+          name: item.name
+        }))
+      }
+    : null;
+
   return (
     <Layout mainMenuItems={mainMenuItems} footerData={footerData} isHeaderSticky={true}>
-      <CustomHead
-        title={`${query.category} | Origin Fresh`}
-        description={`Explore our wide range of ${query.category} at Origin Fresh. Quality and freshness guaranteed.`}
-      />
+      <CustomHead title={seoTitle} description={seoDescription} />
+      <Head>
+        {itemListStructuredData && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListStructuredData) }}
+          />
+        )}
+      </Head>
       {/* <ShopHero /> */}
       {/* <FeatureStrip /> */}
       <div className="flex flex-col items-center justify-center mob:pt-[25vw] mt-[7vw]">
         <div className="flex flex-col gap-[2.2vw] w-[80.7vw] mob:w-full  mob:px-[4vw] pb-[10vw] relative ">
-          {filters.category ? <CategoryAndSubCategory filters={filters} setFilters={setFilters} /> : null}
+          {filters.category ? (
+            <CategoryAndSubCategory filters={filters} setFilters={setFilters} />
+          ) : (
+            // Server-rendered heading until the category filters mount on the client.
+            <h1 className="sr-only">{seoLabel}</h1>
+          )}
           {/* {featuredItem && <FeaturedProduct featuredItem={featuredItem} />} */}
-          <CardsWrapper />
+          <CardsWrapper fallbackItems={initialItems ?? undefined} />
         </div>
       </div>
       {/* <div className='mob:mb-[2vw]'>
@@ -247,25 +286,50 @@ const ShopDetails = (props: HomeProps) => {
   );
 };
 
-export const getServerSideProps: GetServerSideProps = async () => {
-  // console.log("hello");
-  try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+export const getServerSideProps: GetServerSideProps = async ({ params, res }) => {
+  const cid = String(params?.cid ?? '');
+  const scid = String(params?.scid ?? '');
 
-    const { mainMenuItems, footerData } = originApiData;
+  if (!/^\d+$/.test(cid) || !/^\d+$/.test(scid)) {
+    return { notFound: true };
+  }
+
+  try {
+    const [menuResponse, categoryResponse] = await Promise.all([
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+      // Public skip-login endpoint: no token or store-id needed, returns default-store items.
+      fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['getCategories']}/${cid}/sub-categories/${scid}`
+      ).catch(() => null)
+    ]);
+
+    if (categoryResponse?.status === 404) {
+      return { notFound: true };
+    }
+
+    const { mainMenuItems, footerData } = await menuResponse.json();
+    const categoryJson = categoryResponse?.ok ? await categoryResponse.json().catch(() => null) : null;
+    const subCategoryName = categoryJson?.sub_categories?.find((sub: any) => String(sub.id) === scid)?.name ?? null;
+
+    // Same HTML for every visitor (personalisation happens client-side), so it is safe to cache at the edge.
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+
     return {
       props: {
         mainMenuItems,
-        footerData
+        footerData,
+        initialItems: categoryJson?.items ?? null,
+        subCategoryName
       }
     };
   } catch (error) {
-    console.error('Error fetching USP card data:', error);
+    console.error('Error fetching category page data:', error);
     return {
       props: {
         mainMenuItems: [],
-        footerData: {}
+        footerData: {},
+        initialItems: null,
+        subCategoryName: null
       }
     };
   }

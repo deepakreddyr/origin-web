@@ -5,6 +5,7 @@ import React, { useEffect } from 'react';
 import OrderDetailsWrapper from '@/components/OrderDetails/OrderDetailsWrapper';
 import { useRouter } from 'next/router';
 import { useDispatch } from 'react-redux';
+import CustomHead from '@/components/shared/CustomHead';
 import { setIsSidebarOpen, setTabType } from '@/store/slice/loginSlice';
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
 interface layoutProp {
@@ -39,6 +40,7 @@ const OrderDetailsPage = (props: layoutProp) => {
 
   return (
     <Layout isHeaderSticky={true} mainMenuItems={mainMenuItems} footerData={footerData}>
+      <CustomHead title="Your Order | Origin Fresh" noIndex />
       <div className="mob:pt-[12vw]">
         <OrderDetailsWrapper />
       </div>
