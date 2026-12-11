@@ -7,7 +7,9 @@ const config: Config = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
     // the creator dashboard lives under features and uses classes of its own
-    './src/features/Creators/**/*.{js,ts,jsx,tsx,mdx}'
+    './src/features/Creators/**/*.{js,ts,jsx,tsx,mdx}',
+    // the order survey pop-up and review card live under features too
+    './src/features/OrderSurvey/**/*.{js,ts,jsx,tsx,mdx}'
   ],
   theme: {
     extend: {
