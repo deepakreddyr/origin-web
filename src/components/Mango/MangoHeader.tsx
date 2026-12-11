@@ -133,7 +133,10 @@ const MangoHeader = ({ isHeaderSticky = true, disableSkipLogin = false }: MangoH
   };
 
   const handleSelectAddress = () => {
-    if (!loginDetails.isLogin) {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('user_token') : null;
+    const isLoggedIn = Boolean(loginDetails?.isLogin || token);
+
+    if (!isLoggedIn) {
       if (disableSkipLogin) {
         dispatch(setIsSidebarOpen(true));
         dispatch(setTabType(TabTypeConstant.ENTER_MOBILE_NUMBER));
@@ -144,7 +147,8 @@ const MangoHeader = ({ isHeaderSticky = true, disableSkipLogin = false }: MangoH
     }
     dispatch(setIsSidebarOpen(true));
     setRouteSourceToLs(TabTypeConstant.ACCOUNT_MAIN);
-    if (address?.address && address.address.length > 0) {
+
+    if (address.loading || (address?.address && address.address.length > 0)) {
       dispatch(setTabType(TabTypeConstant.SELECT_ADDRESS));
     } else {
       dispatch(setTabType(TabTypeConstant.MANAGE_ADDRESS));
@@ -277,7 +281,7 @@ const MangoHeader = ({ isHeaderSticky = true, disableSkipLogin = false }: MangoH
   return (
     <>
       <header
-        className={`${isHeaderSticky ? 'fixed top-0' : 'absolute top-0'} left-0 w-full z-[100] bg-[#FFECA6] px-6 md:px-[7vw] py-3 flex items-center justify-between`}
+        className={`${isHeaderSticky ? 'fixed top-0' : 'absolute top-0'} left-0 w-full z-[100] bg-[#FBF9F4] px-6 md:px-[7vw] py-3 flex items-center justify-between`}
       >
         <div className="flex items-center gap-1 flex-1">
           {/* Logo - Visible on mobile Only if skip-login is disabled and user is not logged in */}

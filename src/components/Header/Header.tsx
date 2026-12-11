@@ -234,7 +234,10 @@ const Header = ({ mainMenuItems, isHeaderSticky, search = false, transparentColo
   };
 
   const handleSelectAddress = () => {
-    if (loginDetails.isLogin) {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('user_token') : null;
+    const isLoggedIn = Boolean(loginDetails?.isLogin || token);
+
+    if (isLoggedIn) {
       dispatch(setTabType(TabTypeConstant.SELECT_ADDRESS));
       dispatch(setIsSidebarOpen(true));
       localStorage.setItem('tab_source', JSON.stringify(TabTypeConstant.SELECT_ADDRESS));

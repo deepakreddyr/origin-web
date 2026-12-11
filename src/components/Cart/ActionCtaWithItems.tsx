@@ -31,10 +31,21 @@ const ActionCtaWithItems: React.FC<ActionCtaWithItemsProps> = ({
   isDisabled,
   orderRestrictionData,
   showAddressModal = false,
-  isSubscription = false,
+  isSubscription: propIsSubscription = false,
   cartMinimum = 0
 }) => {
-  const { cart, subscriptionCart, isMangoPage, actions } = useCartStore();
+  const {
+    cart,
+    subscriptionCart,
+    subscriptionBoxCart,
+    isMangoPage,
+    isSubscriptionBoxPage,
+    isSubscriptionPage,
+    actions
+  } = useCartStore();
+  const isSubscriptionBox = isSubscriptionBoxPage;
+  const isSubscription = propIsSubscription || (isSubscriptionPage && Boolean(subscriptionCart?.isSubscriptionActive));
+  const isAnySubscription = isSubscription || isSubscriptionBox;
   const loginDetails = useSelector((state: any) => state.loginDetails);
   const placeOrderDetails = useSelector((state: any) => state.placeOrderDetails);
   const [addressState] = useAtom(addressAtom);
@@ -54,7 +65,11 @@ const ActionCtaWithItems: React.FC<ActionCtaWithItemsProps> = ({
 
     let disabled = false;
 
-    if (isSubscription) {
+    if (isSubscriptionBox) {
+      if (!subscriptionBoxCart?.item) {
+        disabled = true;
+      }
+    } else if (isSubscription) {
       if (subscriptionCart?.item) {
         const item = subscriptionCart.item;
         if (item.quantity > item.max_qty) {
@@ -92,11 +107,11 @@ const ActionCtaWithItems: React.FC<ActionCtaWithItemsProps> = ({
     }
 
     setShouldDisable(disabled);
-  }, [cart, isSubscription, subscriptionCart]);
+  }, [cart, isSubscription, isSubscriptionBox, subscriptionCart, subscriptionBoxCart]);
 
   useEffect(() => {
     recalcDisableState();
-  }, [cart, subscriptionCart, recalcDisableState, isSubscription]);
+  }, [cart, subscriptionCart, subscriptionBoxCart, recalcDisableState, isSubscription, isSubscriptionBox]);
 
   // Listen to custom event triggered after removal
   useEffect(() => {
@@ -159,6 +174,7 @@ const ActionCtaWithItems: React.FC<ActionCtaWithItemsProps> = ({
 
   // Calculate total amount including instant delivery fee
   const getTotalAmount = () => {
+    if (isSubscriptionBox) return Math.round(subscriptionBoxCart?.totalPrice || 0);
     if (isSubscription) return Math.round(subscriptionCart.totalPrice);
 
     let total = parseFloat(cart.amountToPay) || 0;
@@ -194,7 +210,7 @@ const ActionCtaWithItems: React.FC<ActionCtaWithItemsProps> = ({
 
   const remainingAmount = cartMinimum > 0 ? (cartMinimum - parseFloat(cart.totalPrice)).toFixed(2) : 0;
   const showMinOrderBanner =
-    !isSubscription && cart.items.length > 0 && cartMinimum > 0 && parseFloat(cart.totalPrice) < cartMinimum;
+    !isAnySubscription && cart.items.length > 0 && cartMinimum > 0 && parseFloat(cart.totalPrice) < cartMinimum;
 
   const renderOriginalUI = () => (
     <div className="relative">
@@ -216,8 +232,15 @@ const ActionCtaWithItems: React.FC<ActionCtaWithItemsProps> = ({
       >
         <div className="pl-[1vw] mob:pl-[2.1vw]">
           <p className="font-[SofiaPro] text-[.83vw] mob:text-[3vw] text-black-op-60 font-medium">
-            {isSubscription ? (subscriptionCart.item ? 1 : 0) : cart.totalQuantity}{' '}
-            {isSubscription ? (subscriptionCart.item ? 'Item' : 'Items') : cart.totalQuantity === 1 ? 'Item' : 'Items'}
+            {isSubscriptionBox
+              ? subscriptionBoxCart?.item
+                ? '1 Item'
+                : '0 Items'
+              : isSubscription
+                ? subscriptionCart.item
+                  ? '1 Item'
+                  : '0 Items'
+                : `${cart.totalQuantity} ${cart.totalQuantity === 1 ? 'Item' : 'Items'}`}
           </p>
           <p className="font-[SofiaPro] font-semibold text-[1.1vw] mob:text-[4.1vw] text-black mob:pt-[.6vw]">
             ₹{getTotalAmount()}
