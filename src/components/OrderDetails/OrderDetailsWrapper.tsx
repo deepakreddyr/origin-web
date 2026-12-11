@@ -13,6 +13,9 @@ import RefundWrapper from '../orderRefund/RefundWrapper';
 import { useDispatch, useSelector } from 'react-redux';
 import { setIsOrderDetailsLoading, setOrderDetailsData, setRefundList } from '@/store/slice/OrderAndRefundDetails';
 import RetryOrPayonlineWrapper from './RetryOrPayonlineWrapper';
+import SurveyPopup from '@/features/OrderSurvey/SurveyPopup';
+import ReviewPromptCard from '@/features/OrderSurvey/ReviewPromptCard';
+import { useOrderSurvey } from '@/features/OrderSurvey/useOrderSurvey';
 
 const OrderDetailsWrapper = () => {
   const getDataFromApi = useGetDataFromApi();
@@ -45,6 +48,11 @@ const OrderDetailsWrapper = () => {
     };
     getDataFromApi(apiUrl, successHandler, failureHandler, additionalHeaders);
   }, [dispatch, getDataFromApi, query.id]);
+
+  const { survey, open, openPopup, closePopup, markSubmitted } = useOrderSurvey(
+    orderAndRefundDetails.orderDetailsData?.id ?? (isReady ? (query.id as string) : undefined),
+    orderAndRefundDetails.orderDetailsData?.status
+  );
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -95,6 +103,7 @@ const OrderDetailsWrapper = () => {
               />
             )}
             <ItemsList orderDetailsData={orderAndRefundDetails.orderDetailsData} />
+            {survey && <ReviewPromptCard onOpen={openPopup} />}
           </div>
           {/* Desktop-only: Refund below illustration, before Bill Details */}
           {orderAndRefundDetails.refundList.length > 0 && (
@@ -119,8 +128,10 @@ const OrderDetailsWrapper = () => {
                 orderAndRefundDetails.orderDetailsData.payment_method === 'Cash')
             ) && <RetryOrPayonlineWrapper fetchOrderdetails={fetchOrderdetails} />}
           <ItemsList orderDetailsData={orderAndRefundDetails.orderDetailsData} />
+          {survey && <ReviewPromptCard onOpen={openPopup} />}
         </div>
       </div>
+      <SurveyPopup survey={survey} open={open} onClose={closePopup} onSubmitted={markSubmitted} />
     </div>
   );
 };

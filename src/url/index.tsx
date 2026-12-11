@@ -15,7 +15,9 @@ export const mainApiUrl = {
   ordersActions: '/api/v3/user/orders',
   getTestimonials: '/api/v1/public/testimonials',
   launch: '/api/v5/user/launch',
-  deleteAccount: '/api/v3/user/deleteuser'
+  deleteAccount: '/api/v3/user/deleteuser',
+  surveyActive: '/api/v1/surveys/active',
+  surveys: '/api/v1/surveys'
 };
 
 export const unprotectedUrl: UrlMap = {
