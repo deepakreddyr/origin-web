@@ -29,7 +29,7 @@ export const useOrderSurvey = (orderId: string | number | undefined, status: str
   // the backend decides who gets which survey (new users have no delivered order yet),
   // so any live order qualifies - only cancelled/rejected orders are left out
   const normalizedStatus = status?.toLowerCase() ?? '';
-  const eligible = !!normalizedStatus && !/cancel|reject|fail/.test(normalizedStatus);
+  const eligible = !/cancel|reject|fail/.test(normalizedStatus);
 
   useEffect(() => {
     if (!orderId || !eligible) {
@@ -48,7 +48,8 @@ export const useOrderSurvey = (orderId: string | number | undefined, status: str
         setSurvey(data);
         if (!readDismissed(orderId)) setOpen(true);
       })
-      .catch(() => {
+      .catch((err) => {
+        console.warn('[OrderSurvey] could not load active survey', err);
         if (!cancelled) setSurvey(null);
       });
     return () => {
