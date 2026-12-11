@@ -20,16 +20,19 @@ const writeDismissed = (orderId: string | number) => {
 };
 
 /**
- * Loads the active survey once the order is delivered, auto-opens it once per
+ * Loads the active survey for any placed order that isn't cancelled, auto-opens it once per
  * order per session, and lets the "Drop a review" card reopen it later.
  */
 export const useOrderSurvey = (orderId: string | number | undefined, status: string | undefined) => {
   const [survey, setSurvey] = useState<ActiveSurvey | null>(null);
   const [open, setOpen] = useState(false);
-  const delivered = status?.toLowerCase() === 'delivered';
+  // the backend decides who gets which survey (new users have no delivered order yet),
+  // so any live order qualifies - only cancelled/rejected orders are left out
+  const normalizedStatus = status?.toLowerCase() ?? '';
+  const eligible = !!normalizedStatus && !/cancel|reject|fail/.test(normalizedStatus);
 
   useEffect(() => {
-    if (!orderId || !delivered) {
+    if (!orderId || !eligible) {
       setSurvey(null);
       setOpen(false);
       return;
@@ -51,7 +54,7 @@ export const useOrderSurvey = (orderId: string | number | undefined, status: str
     return () => {
       cancelled = true;
     };
-  }, [orderId, delivered]);
+  }, [orderId, eligible]);
 
   const openPopup = useCallback(() => setOpen(true), []);
 
