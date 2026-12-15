@@ -50,12 +50,22 @@ interface HomeProps {
 
 const organizationStructuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': 'OnlineStore',
   name: 'Origin Fresh',
   url: 'https://originfresh.in',
   logo: 'https://originfresh.in/android-chrome-512x512.png',
   email: 'support@originfresh.in',
   telephone: '+91 9900508216',
+  // Address as shown in the site footer (verified); add the Google Business Profile URL to `sameAs` once available.
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '838, 2nd Floor, 7th Main Rd, 2nd Stage, Indiranagar',
+    addressLocality: 'Bengaluru',
+    addressRegion: 'Karnataka',
+    postalCode: '560038',
+    addressCountry: 'IN'
+  },
+  areaServed: { '@type': 'City', name: 'Bengaluru' },
   sameAs: ['https://www.instagram.com/originfresh.in', 'https://www.linkedin.com/company/origin-fresh-tech/']
 };
 

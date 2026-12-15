@@ -12,7 +12,7 @@ const Dropdown = (props: any) => {
         onClick={() => setShowDropdown(!showDropdown)}
         className="flex items-center gap-[.97vw] mob:gap-[2vw] cursor-pointer"
       >
-        <h1 className="text-black font-semibold text-[1.67vw] mob:text-[5.1vw]">{value}</h1>
+        <span className="text-black font-semibold text-[1.67vw] mob:text-[5.1vw]">{value}</span>
         <div className={`transition-transform duration-300 ${showDropdown ? 'rotate-180' : 'rotate-0'}`}>
           <ChevronDown size={40} className="text-black w-[1.6vw] h-[1.6vw] mob:w-[6vw] mob:h-[6vw]" />
         </div>

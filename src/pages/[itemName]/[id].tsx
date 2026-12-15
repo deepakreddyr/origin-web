@@ -1,6 +1,7 @@
 import Layout from '@/components/Layout';
 import ProductDetailsWrapper from '@/components/productDetails/ProductDetailsWrapper';
 import { unprotectedUrl } from '@/url';
+import { ItemSeo } from '@/utilities/types';
 import { useMediaQuery } from '@/utilities/hooks/useMediaQuery';
 import { GetServerSideProps } from 'next';
 import CategorySection from '@/components/ShopV2/CategorySection';
@@ -38,10 +39,11 @@ interface ProductDetailPageProps {
   mainMenuItems: any[];
   footerData: any;
   initialProductDetails: any;
+  initialSeo?: ItemSeo | null;
 }
 
 const ProductDetailPage = (props: ProductDetailPageProps) => {
-  const { mainMenuItems, footerData, initialProductDetails } = props;
+  const { mainMenuItems, footerData, initialProductDetails, initialSeo } = props;
   const mobile = useMediaQuery(600);
 
   return (
@@ -51,7 +53,7 @@ const ProductDetailPage = (props: ProductDetailPageProps) => {
       isHeaderSticky={mobile ? false : true}
       useTopPadding={true}
     >
-      <ProductDetailsWrapper initialProductDetails={initialProductDetails} />
+      <ProductDetailsWrapper initialProductDetails={initialProductDetails} seo={initialSeo} />
     </Layout>
   );
 };
@@ -86,7 +88,8 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
       props: {
         mainMenuItems,
         footerData,
-        initialProductDetails: productData?.data ?? null
+        initialProductDetails: productData?.data ?? null,
+        initialSeo: productData?.seo ?? null
       }
     };
   } catch (error) {
@@ -95,7 +98,8 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
       props: {
         mainMenuItems: [],
         footerData: {},
-        initialProductDetails: null
+        initialProductDetails: null,
+        initialSeo: null
       }
     };
   }

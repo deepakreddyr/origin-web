@@ -1,3 +1,4 @@
+import { ItemSeo } from '@/utilities/types';
 import { mainApiUrl, protectedUrl, unprotectedUrl } from '@/url';
 import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import { useSendDataToApi } from '@/utilities/hooks/useSendDataToApi';
@@ -437,9 +438,11 @@ const ImageGallery: React.FC<{
 interface ProductDetailsWrapperProps {
   // Default-store product payload fetched in getServerSideProps so SEO tags and content are in the server HTML.
   initialProductDetails?: any;
+  // Title/description edited by marketing in the admin panel (item "Website SEO Meta" fields).
+  seo?: ItemSeo | null;
 }
 
-const ProductDetailsWrapper = ({ initialProductDetails }: ProductDetailsWrapperProps = {}) => {
+const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWrapperProps = {}) => {
   const mobile = useMediaQuery(768);
   const [productDetails, setProductDetails] = useState<ProductDetails>(() => {
     const defaults: ProductDetails = {
@@ -694,14 +697,18 @@ const ProductDetailsWrapper = ({ initialProductDetails }: ProductDetailsWrapperP
       : `${frontendUrl}${cleanPath}`;
 
   const seoData = {
-    title: `${productDetails.item.name || 'Product'} - Buy Online`,
-    description: (
-      productDescription
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim() || `Buy ${productDetails.item.name} online. Fresh and high-quality products delivered to your doorstep.`
-    ).substring(0, 155),
+    title: seo?.title || `${productDetails.item.name || 'Product'} - Buy Online`,
+    // Marketing-written description is used as-is; generated text is trimmed to a snippet length.
+    description:
+      seo?.description ||
+      (
+        productDescription
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/&nbsp;/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() ||
+        `Buy ${productDetails.item.name} online. Fresh and high-quality products delivered to your doorstep.`
+      ).substring(0, 155),
     image:
       (isMangoPage ? productDetails.item.website_image : null) ||
       productDetails.item.image ||

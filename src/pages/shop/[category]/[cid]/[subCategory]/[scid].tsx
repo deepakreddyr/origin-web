@@ -2,7 +2,7 @@ import { GetServerSideProps } from 'next';
 import Layout from '@/components/Layout';
 import ProductsFilterSlider from '@/components/Shop/ProductsFilterSlider';
 import FiltersHeaderSection from '@/components/Shop/FiltersHeaderSection';
-import { Categories, FooterDataType, MainMenuType, Products } from '@/utilities/types';
+import { Categories, CategorySeo, FooterDataType, MainMenuType, Products } from '@/utilities/types';
 import { Box, Typography } from '@mui/material';
 import CategorySection from '@/components/ShopV2/CategorySection';
 import PopularProduce from '@/components/ShopV2/PopularProduce';
@@ -37,12 +37,15 @@ import FeatureStrip from '@/components/ShopV2/FeatureStrip';
 import FeaturedProduct from '@/components/ShopV2/FeaturedProduct';
 import WhyOriginAndTestimonial from '@/components/ShopV2/WhyOriginAndTestimonial';
 import CustomHead from '@/components/shared/CustomHead';
+import { CategoryFaq, CategoryIntro } from '@/components/ShopV2/CategorySeoContent';
 
 interface HomeProps {
   mainMenuItems: MainMenuType[];
   footerData: FooterDataType;
   initialItems?: any[] | null;
   subCategoryName?: string | null;
+  categoryName?: string | null;
+  seo?: CategorySeo | null;
 }
 
 interface FiltersType {
@@ -122,7 +125,7 @@ const ShopDetails = (props: HomeProps) => {
 
   const [featuredItem, setFeaturedItem] = useState<FeaturedItemType | null>(null);
 
-  const { mainMenuItems, footerData, initialItems, subCategoryName } = props;
+  const { mainMenuItems, footerData, initialItems, subCategoryName, categoryName: apiCategoryName, seo } = props;
   const dispatch = useDispatch();
   const router = useRouter();
   const { query, isReady } = router;
@@ -232,21 +235,46 @@ const ShopDetails = (props: HomeProps) => {
     }
   }, []);
 
-  const categoryName = toTitleCase(String(query.category || ''));
+  // Names come from the API; the URL slug is only a fallback when the API did not send them.
+  const categoryName = apiCategoryName || toTitleCase(String(query.category || ''));
   const seoLabel =
     subCategoryName && subCategoryName !== categoryName ? `${subCategoryName} - ${categoryName}` : categoryName;
-  const seoTitle = `${seoLabel} | Origin Fresh`;
-  const seoDescription = `Buy fresh ${seoLabel} online at Origin Fresh. Farm-fresh quality delivered to your doorstep.`;
+  // Title, description, heading, intro and FAQ are edited by marketing in the admin panel (`seo`);
+  // generated text is used for anything left empty.
+  const seoTitle = seo?.title || `${seoLabel} | Origin Fresh`;
+  const seoDescription =
+    seo?.description || `Buy fresh ${seoLabel} online at Origin Fresh. Farm-fresh quality delivered to your doorstep.`;
   const itemListStructuredData = initialItems?.length
     ? {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: seoLabel,
+        name: seo?.h1 || seoLabel,
         itemListElement: initialItems.slice(0, 50).map((item: any, index: number) => ({
           '@type': 'ListItem',
           position: index + 1,
           url: `https://originfresh.in/${encodeURIComponent(String(item.name).replace(/ /g, '-').toLowerCase())}/${item.id}`,
           name: item.name
+        }))
+      }
+    : null;
+  const breadcrumbStructuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://originfresh.in' },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://originfresh.in/shop' },
+      { '@type': 'ListItem', position: 3, name: seoLabel }
+    ]
+  };
+  // Only describes FAQs that are visible on the page (CategoryFaq renders the same list).
+  const faqStructuredData = seo?.faq?.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: seo.faq.map((entry) => ({
+          '@type': 'Question',
+          name: entry.question,
+          acceptedAnswer: { '@type': 'Answer', text: entry.answer }
         }))
       }
     : null;
@@ -261,19 +289,23 @@ const ShopDetails = (props: HomeProps) => {
             dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListStructuredData) }}
           />
         )}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
+        />
+        {faqStructuredData && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }} />
+        )}
       </Head>
       {/* <ShopHero /> */}
       {/* <FeatureStrip /> */}
       <div className="flex flex-col items-center justify-center mob:pt-[25vw] mt-[7vw]">
         <div className="flex flex-col gap-[2.2vw] w-[80.7vw] mob:w-full  mob:px-[4vw] pb-[10vw] relative ">
-          {filters.category ? (
-            <CategoryAndSubCategory filters={filters} setFilters={setFilters} />
-          ) : (
-            // Server-rendered heading until the category filters mount on the client.
-            <h1 className="sr-only">{seoLabel}</h1>
-          )}
+          <CategoryIntro heading={seo?.h1} fallbackHeading={seoLabel} intro={seo?.intro} />
+          {filters.category ? <CategoryAndSubCategory filters={filters} setFilters={setFilters} /> : null}
           {/* {featuredItem && <FeaturedProduct featuredItem={featuredItem} />} */}
           <CardsWrapper fallbackItems={initialItems ?? undefined} />
+          <CategoryFaq faq={seo?.faq} />
         </div>
       </div>
       {/* <div className='mob:mb-[2vw]'>
@@ -309,7 +341,8 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
 
     const { mainMenuItems, footerData } = await menuResponse.json();
     const categoryJson = categoryResponse?.ok ? await categoryResponse.json().catch(() => null) : null;
-    const subCategoryName = categoryJson?.sub_categories?.find((sub: any) => String(sub.id) === scid)?.name ?? null;
+    const subCategoryName =
+      categoryJson?.name ?? categoryJson?.sub_categories?.find((sub: any) => String(sub.id) === scid)?.name ?? null;
 
     // Same HTML for every visitor (personalisation happens client-side), so it is safe to cache at the edge.
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
@@ -319,7 +352,9 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
         mainMenuItems,
         footerData,
         initialItems: categoryJson?.items ?? null,
-        subCategoryName
+        subCategoryName,
+        categoryName: categoryJson?.parent_category_name ?? null,
+        seo: categoryJson?.seo ?? null
       }
     };
   } catch (error) {
@@ -329,7 +364,9 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
         mainMenuItems: [],
         footerData: {},
         initialItems: null,
-        subCategoryName: null
+        subCategoryName: null,
+        categoryName: null,
+        seo: null
       }
     };
   }
