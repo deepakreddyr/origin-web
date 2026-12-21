@@ -1,3 +1,5 @@
+import type { SubscriptionListSummary } from '@/components/OrderDetails/subscriptionTypes';
+
 export type Order = {
   _id: string;
   order_id: number;
@@ -13,6 +15,9 @@ export type Order = {
   total: number;
   updated_at: number;
   user_id: number;
+  // subscription box orders (their Sunday sub-orders aren't listed separately)
+  is_subscription?: boolean;
+  subscription_summary?: SubscriptionListSummary | null;
 };
 
 export type MetaData = {

@@ -6,6 +6,8 @@ import { useAtom } from 'jotai';
 import ActiveSidebar from '../../enums/ActiveSidebar';
 import { useDispatch } from 'react-redux';
 import { setIsSidebarOpen } from '@/store/slice/loginSlice';
+import { SubscriptionListSummary } from '@/components/OrderDetails/subscriptionTypes';
+import SubscriptionOrderBadge from '@/components/OrderDetails/SubscriptionOrderBadge';
 
 interface Props {
   order: {
@@ -15,6 +17,8 @@ interface Props {
     status: string;
     item_details: string;
     total: number;
+    is_subscription?: boolean;
+    subscription_summary?: SubscriptionListSummary | null;
   };
 }
 
@@ -62,6 +66,9 @@ const OrderCard = (props: Props) => {
           </div>
         )}
       </div>
+      {order.is_subscription && order.subscription_summary && (
+        <SubscriptionOrderBadge summary={order.subscription_summary} />
+      )}
       <p className="text-sm text-gray-700 line-clamp-2 overflow-hidden">{order.item_details}</p>
       <div className="flex justify-between text-[.83vw] mob:text-[3vw] text-gray-600 font-medium">
         <span className="">{`Ordered at ${formattedDate}`}</span>

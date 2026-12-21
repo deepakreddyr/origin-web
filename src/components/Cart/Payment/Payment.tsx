@@ -332,7 +332,12 @@ const Payment = (props: any) => {
             coupon_id: null,
             sub_payment_method: orderType.sub_payment_method,
             uuid: uuidv4(),
-            max_qty: subQty
+            max_qty: subQty,
+            ...(isSubscriptionBox && {
+              subscriptionbox_order: true,
+              subscription_plan: subscriptionBoxCart?.item?.plan_type === 'trial' ? 'single_trial' : 'monthly_crate',
+              subscription_continent_id: subscriptionBoxCart?.item?.continent_id ?? null
+            })
           }
         : {
             items,

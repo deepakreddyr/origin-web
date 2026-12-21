@@ -24,6 +24,11 @@ export interface SubscriptionBoxItem {
   per_delivery: number;
   quantity: number;
   harvest_items?: HarvestItemDetail[];
+  // Origin Fresh Latitude Series
+  basket_type?: string | null;
+  continent_id?: number;
+  continent_name?: string;
+  continent_accent?: string;
 }
 
 export interface SubscriptionBoxCartState {
@@ -66,7 +71,10 @@ export const subscriptionBoxCartSlice = createSlice({
           const stored = localStorage.getItem(SUBSCRIPTION_BOX_CART_LS_KEY);
           if (stored) {
             const parsed = JSON.parse(stored);
-            if (parsed && parsed.item) {
+            if (parsed?.item && !parsed.item.continent_id) {
+              // boxes saved before the Latitude Series have no continent and can't be ordered
+              localStorage.removeItem(SUBSCRIPTION_BOX_CART_LS_KEY);
+            } else if (parsed && parsed.item) {
               state.item = parsed.item;
               state.totalQuantity = parsed.totalQuantity || parsed.item.quantity || 1;
               state.totalPrice = parsed.totalPrice || parsed.item.price * (parsed.item.quantity || 1);

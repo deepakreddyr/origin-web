@@ -43,6 +43,14 @@ const ReviewList = ({ onShowMaxQuantityToast }: { onShowMaxQuantityToast: (maxQt
                     <span className="bg-[#EFE9DC] text-[#132B1E] text-[11px] font-bold px-2 py-0.5 rounded-full">
                       {subscriptionBoxCart.item.unit} ({subscriptionBoxCart.item.weight})
                     </span>
+                    {subscriptionBoxCart.item.continent_name && (
+                      <span
+                        className="text-white text-[11px] font-bold px-2 py-0.5 rounded-full"
+                        style={{ background: subscriptionBoxCart.item.continent_accent || '#132B1E' }}
+                      >
+                        Hidden harvest · {subscriptionBoxCart.item.continent_name} · Free
+                      </span>
+                    )}
                   </div>
                   {/* <span className="text-[#8D4320] text-[11px] font-medium mt-1">
                     {subscriptionBoxCart.item.plan_title}
