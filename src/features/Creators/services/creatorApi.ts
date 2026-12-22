@@ -33,6 +33,9 @@ export interface CreatorProfileInput {
   bio?: string;
   interests?: CreatorInterest[];
   social_accounts: SocialAccount[];
+  // send it for review in the same call; `note` says what changed when sending it again
+  submit?: boolean;
+  note?: string;
 }
 
 export type LinkTarget =
@@ -205,7 +208,7 @@ export async function getCreatorProfile(): Promise<CreatorProfile | null> {
   return (await getMyProfile()).creator;
 }
 
-// name and email are saved on the profile itself; the rest is its creator part
+// name and email are saved on the profile itself; the rest is its creator part (and the submit flag)
 export async function saveCreatorProfile({
   full_name,
   email,
@@ -217,18 +220,6 @@ export async function saveCreatorProfile({
     body: JSON.stringify({ name: full_name, email, creator })
   });
   return toCreatorProfile(response.data) as CreatorProfile;
-}
-
-/**
- * @param note when sending it again after a review: what the creator changed, shown to the reviewer
- */
-export async function submitCreatorApplication(note?: string): Promise<CreatorProfile> {
-  const response: any = await request('/api/v1/creator/profile/submit', {
-    method: 'POST',
-    headers: jsonHeaders(),
-    body: JSON.stringify({ note: note || undefined })
-  });
-  return response.data;
 }
 
 export async function createCreatorLink(input: { label: string } & LinkTarget): Promise<CreatorLink> {

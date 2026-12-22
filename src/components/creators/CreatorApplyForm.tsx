@@ -12,8 +12,7 @@ import {
   CreatorInterest,
   CreatorProfile,
   getMyProfile,
-  saveCreatorProfile,
-  submitCreatorApplication
+  saveCreatorProfile
 } from '@/features/Creators/services/creatorApi';
 import { socialUrl } from '@/features/Creators/utils/links';
 import { useCustomerSession } from '@/features/Creators/hooks/useCustomerSession';
@@ -193,6 +192,9 @@ const CreatorApplyForm = () => {
       return;
     }
 
+    // a new, draft or returned application is sent for review; an approved creator only saves
+    const submit = !profile || ['draft', 'info_requested', 'rejected'].includes(profile.status);
+
     try {
       const saved = await saveCreatorProfile({
         full_name: values.name,
@@ -206,18 +208,17 @@ const CreatorApplyForm = () => {
             url: socialUrl(values.platform, values.handle),
             followers_count: values.followers ? Number(values.followers) : null
           }
-        ]
+        ],
+        submit,
+        note: submit ? values.changeNote || undefined : undefined
       });
 
-      // approved creators are only updating their profile, not applying again
-      if (saved.status === 'approved') {
-        setProfile(saved);
+      setProfile(saved);
+      if (submit) {
+        setJustSubmitted(true);
+      } else {
         setEditing(false);
-        return;
       }
-
-      setProfile(await submitCreatorApplication(values.changeNote));
-      setJustSubmitted(true);
     } catch (error) {
       setServerError(await apiErrorMessage(error));
     }
