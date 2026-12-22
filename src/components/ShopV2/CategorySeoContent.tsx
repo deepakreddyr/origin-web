@@ -7,27 +7,20 @@ interface CategoryIntroProps {
   intro?: string | null;
 }
 
-// Heading + intro shown above the product grid. The <h1> is for search engines only: it is always
-// rendered visually hidden (the admin heading, or the category name) so every category page has exactly
-// one and the layout never changes. Only the intro is visible.
+// Heading + intro above the product grid, for search engines only: both are always rendered visually
+// hidden so they never change the category page layout. The <h1> falls back to the category name, so
+// every category page has exactly one.
 export const CategoryIntro = ({ heading, fallbackHeading, intro }: CategoryIntroProps) => {
   const paragraphs = (intro || '')
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-  const hiddenHeading = <h1 className="sr-only">{heading || fallbackHeading}</h1>;
-
-  if (paragraphs.length === 0) {
-    return hiddenHeading;
-  }
 
   return (
-    <section className="flex flex-col gap-[1vw] mob:gap-[3vw] max-w-[60vw] mob:max-w-full">
-      {hiddenHeading}
+    <section className="sr-only">
+      <h1>{heading || fallbackHeading}</h1>
       {paragraphs.map((paragraph, index) => (
-        <p key={index} className="font-[SofiaPro] text-[1.05vw] mob:text-[3.8vw] leading-[1.5] text-[#4a4a4a]">
-          {paragraph}
-        </p>
+        <p key={index}>{paragraph}</p>
       ))}
     </section>
   );
