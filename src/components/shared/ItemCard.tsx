@@ -27,6 +27,7 @@ import WhiteBtn from './AddItemBtn/WhiteBtn';
 import WaitlistButton from './WaitlistButton';
 
 import { UOMPopup, MaxQuantityToast, Product, UOM, NotifyToast } from './UOMPopup';
+import ItemCardMedia from './ItemCardMedia';
 
 // Remove local interfaces as they are now imported
 
@@ -168,14 +169,8 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
             <div
               className={`relative w-full h-full transition-transform duration-500 group-hover:scale-105 ${!selectedUOM.is_available ? 'grayscale' : ''}`}
             >
-              <Image
-                // src={cleanImageUrl(itemDetails.website_image) || itemDetails.image || sampleimg}
-                src={cleanImageUrl(itemDetails.image) || '/logo.svg'}
-                alt={itemDetails.name ? itemDetails.name : 'product image'}
-                fill
-                sizes="(max-width: 768px) 50vw, 25vw"
-                style={{ objectFit: 'cover' }}
-              />
+              {/* first of the item's media (video or image), else its main image */}
+              <ItemCardMedia item={itemDetails} />
             </div>
 
             {defaultUOM.conversion_text && (
