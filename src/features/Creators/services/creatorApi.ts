@@ -184,18 +184,39 @@ export async function apiErrorMessage(error: any, fallback = 'Something went wro
   }
 }
 
-export async function getCreatorProfile(): Promise<CreatorProfile | null> {
-  const response: any = await request('/api/v1/creator/profile', { method: 'GET', headers: jsonHeaders() });
-  return response?.data ?? null;
+// One profile: the creator part lives in the customer profile, whose name and email it shares
+const toCreatorProfile = (data: any): CreatorProfile | null =>
+  data?.creator ? { ...data.creator, full_name: data.name ?? '', email: data.email ?? null } : null;
+
+export interface MyProfile {
+  account: { name: string; email: string | null };
+  creator: CreatorProfile | null;
 }
 
-export async function saveCreatorProfile(input: CreatorProfileInput): Promise<CreatorProfile> {
-  const response: any = await request('/api/v1/creator/profile', {
-    method: 'PUT',
+export async function getMyProfile(): Promise<MyProfile> {
+  const response: any = await request('/api/v1/user/profile', { method: 'GET', headers: jsonHeaders() });
+  return {
+    account: { name: response?.data?.name ?? '', email: response?.data?.email ?? null },
+    creator: toCreatorProfile(response?.data)
+  };
+}
+
+export async function getCreatorProfile(): Promise<CreatorProfile | null> {
+  return (await getMyProfile()).creator;
+}
+
+// name and email are saved on the profile itself; the rest is its creator part
+export async function saveCreatorProfile({
+  full_name,
+  email,
+  ...creator
+}: CreatorProfileInput): Promise<CreatorProfile> {
+  const response: any = await request('/api/v1/user/profile/update', {
+    method: 'POST',
     headers: jsonHeaders(),
-    body: JSON.stringify(input)
+    body: JSON.stringify({ name: full_name, email, creator })
   });
-  return response.data;
+  return toCreatorProfile(response.data) as CreatorProfile;
 }
 
 /**

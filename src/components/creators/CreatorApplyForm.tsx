@@ -11,7 +11,7 @@ import {
   apiErrorMessage,
   CreatorInterest,
   CreatorProfile,
-  getCreatorProfile,
+  getMyProfile,
   saveCreatorProfile,
   submitCreatorApplication
 } from '@/features/Creators/services/creatorApi';
@@ -152,14 +152,21 @@ const CreatorApplyForm = () => {
     defaultValues: { name: '', email: '', platform: 'instagram', handle: '', followers: '', interests: [], message: '' }
   });
 
-  // once logged in, load any existing application and prefill the form from it
+  // once logged in, load the profile: prefill from the existing application, or the name and email on file
   useEffect(() => {
     if (!isLoggedIn) return;
 
-    getCreatorProfile()
-      .then((existing) => {
+    getMyProfile()
+      .then(({ account: onFile, creator: existing }) => {
         setProfile(existing);
-        if (!existing) return;
+        if (!existing) {
+          reset((current) => ({
+            ...current,
+            name: current.name || onFile.name,
+            email: current.email || onFile.email || ''
+          }));
+          return;
+        }
 
         const account =
           existing.social_accounts.find((item) => item.platform === 'instagram' || item.platform === 'youtube') ||
