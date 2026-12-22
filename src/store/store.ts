@@ -9,6 +9,7 @@ import { orderAndRefundSlice } from './slice/OrderAndRefundDetails';
 import { subscriptionCartSlice } from './slice/SubscriptionCartSlice';
 import { subscriptionBoxCartSlice } from './slice/SubscriptionBoxCartSlice';
 import { mangoCartSlice } from './slice/MangoCartSlice';
+import { latitudeSlice } from './slice/LatitudeSlice';
 
 // Create the store
 const makeStore = () =>
@@ -22,7 +23,8 @@ const makeStore = () =>
       [orderAndRefundSlice.name]: orderAndRefundSlice.reducer,
       subscriptionCart: subscriptionCartSlice.reducer,
       subscriptionBoxCart: subscriptionBoxCartSlice.reducer,
-      [mangoCartSlice.name]: mangoCartSlice.reducer
+      [mangoCartSlice.name]: mangoCartSlice.reducer,
+      [latitudeSlice.name]: latitudeSlice.reducer
     }
   });
 

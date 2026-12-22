@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import { useRouter } from 'next/router';
 import { SubscriptionItemData, SubscriptionUOM } from './mockSubscriptionData';
-import { setSubscriptionBoxItem } from '@/store/slice/SubscriptionBoxCartSlice';
-import { setLoginDetails } from '@/store/slice/loginSlice';
-import { setCartTabType } from '@/store/slice/CartSlice';
-import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
 
 interface SubscriptionBuyBoxProps {
   itemData: SubscriptionItemData;
@@ -19,7 +15,7 @@ const SubscriptionBuyBox: React.FC<SubscriptionBuyBoxProps> = ({
   onSelectUom,
   className = ''
 }) => {
-  const dispatch = useDispatch();
+  const router = useRouter();
 
   // State: Plan type ('monthly' vs 'trial')
   const [selectedPlanType, setSelectedPlanType] = useState<'monthly' | 'trial'>('monthly');
@@ -56,39 +52,17 @@ const SubscriptionBuyBox: React.FC<SubscriptionBuyBoxProps> = ({
     }
   };
 
+  // Continent (hidden harvest) is picked on the plan page; carry this basket, size and plan into it
   const handleSubscribeClick = () => {
-    // 1. Package Subscription Box item payload
-    const payload = {
-      id: itemData.id,
-      item_code: itemData.item_code,
-      name: itemData.display_title || itemData.name,
-      image: itemData.image,
-      variant_id: selectedUom?.variant_id || 0,
-      uom_id: selectedUom?.uom_id || 0,
-      unit: selectedUom?.unit || '',
-      weight: selectedUom?.weight || '',
-      plan_type: selectedPlanType,
-      plan_title: isMonthly
-        ? `${itemData.subscription_details?.title || 'Monthly Crate'} (${itemData.subscription_details?.description || '4 Sunday Deliveries'})`
-        : `${itemData.single_trail?.title || 'Single Trial'} (${itemData.single_trail?.description || 'One-off 1 Sunday'})`,
-      price: currentPrice,
-      single_price: selectedUom?.single_price ?? currentPrice,
-      per_delivery: perDelivery,
-      quantity: 1,
-      harvest_items: selectedUom?.harvest_items || []
-    };
-
-    // 2. Dispatch to dedicated SubscriptionBoxCartSlice
-    dispatch(setSubscriptionBoxItem(payload));
-
-    // 3. Open Cart Drawer
-    dispatch(
-      setLoginDetails({
-        isSidebarOpen: true,
-        tabType: TabTypeConstant.CART
-      })
-    );
-    dispatch(setCartTabType(TabTypeConstant.CART_MAIN));
+    const params = new URLSearchParams({
+      basket: String(itemData.id),
+      plan: selectedPlanType,
+      step: '2'
+    });
+    if (selectedUom?.variant_id) {
+      params.set('size', String(selectedUom.variant_id));
+    }
+    router.push(`/subscriptionbox/build?${params.toString()}`);
   };
 
   return (
@@ -306,7 +280,7 @@ const SubscriptionBuyBox: React.FC<SubscriptionBuyBoxProps> = ({
             <path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
           <span>
-            Subscribe Basket — ₹{currentPrice.toLocaleString()} {isMonthly ? '/ Month' : '/ Sunday'}
+            Unlock a free surprise — ₹{currentPrice.toLocaleString()} {isMonthly ? '/ Month' : '/ Sunday'}
           </span>
         </button>
 

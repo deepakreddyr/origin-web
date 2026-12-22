@@ -506,11 +506,10 @@ const SubscriptionPlansSection: React.FC<SubscriptionPlansSectionProps> = ({
               const currentPlan = product.plan;
               const matchedUom = findMatchingUom(rawProduct, selectedFamily);
 
+              // the basket's plan page (Plan -> Hidden harvest); it loads this item's detail with one call
               const handleNavigate = () => {
-                const query = matchedUom?.variant_id
-                  ? `?variant=${matchedUom.variant_id}&family=${selectedFamily}`
-                  : `?family=${selectedFamily}`;
-                router.push(`/subscriptionbox/${product.id || 236}${query}`);
+                const size = matchedUom?.variant_id ? `&size=${matchedUom.variant_id}` : '';
+                router.push(`/subscriptionbox/build?basket=${product.id}${size}`);
               };
 
               return (

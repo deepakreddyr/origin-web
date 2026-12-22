@@ -6,6 +6,7 @@ import Layout from '@/components/Layout';
 import { GetServerSideProps } from 'next';
 import { FooterDataType, MainMenuType } from '@/utilities/types';
 import CustomHead from '@/components/shared/CustomHead';
+import { JsonLd, SUBSCRIPTION_SEO, subscriptionListingJsonLd } from '@/components/subscription/subscriptionSeo';
 import SubscriptionBoxHeader from '@/components/subscription/SubscriptionBoxHeader';
 import SubscriptionBoxHero from '@/components/subscription/SubscriptionBoxHero';
 import SubscriptionFeatures from '@/components/subscription/SubscriptionFeatures';
@@ -31,10 +32,8 @@ interface SubscriptionPageProps {
 const SubscriptionPage = ({ mainMenuItems, footerData }: SubscriptionPageProps) => {
   return (
     <Layout isHeader={false} isHeaderSticky={true} mainMenuItems={mainMenuItems} footerData={footerData}>
-      <CustomHead
-        title="Subscription Challenge | Origin Fresh"
-        description="Join the fruit revolution. 7 days, 7 fruits, zero junk. Accept the challenge today!"
-      />
+      <CustomHead title={SUBSCRIPTION_SEO.title} description={SUBSCRIPTION_SEO.description} />
+      <JsonLd data={subscriptionListingJsonLd()} />
       <main className="bg-[#FBF9F4]">
         <SubscriptionBoxHeader />
         <SubscriptionBoxHero />
