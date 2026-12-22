@@ -126,10 +126,29 @@ const ShopDetails = (props: HomeProps) => {
 
   const [featuredItem, setFeaturedItem] = useState<FeaturedItemType | null>(null);
 
-  const { mainMenuItems, footerData, initialItems, subCategoryName, categoryName: apiCategoryName, seo } = props;
+  const {
+    mainMenuItems,
+    footerData,
+    initialItems,
+    subCategoryName: ssrSubCategoryName,
+    categoryName: ssrCategoryName
+  } = props;
   const dispatch = useDispatch();
   const router = useRouter();
   const { query, isReady } = router;
+  // Sub-category tabs switch with shallow routing (no new server render), so the SEO and names for the
+  // tab being viewed come from its listing response; the server-rendered ones cover the first page.
+  const [ssrScid] = useState(() => String(router.query.scid ?? ''));
+  const [liveListing, setLiveListing] = useState<{
+    scid: string;
+    seo: CategorySeo | null;
+    subCategoryName: string | null;
+    categoryName: string | null;
+  } | null>(null);
+  const isOtherTab = liveListing !== null && liveListing.scid !== ssrScid;
+  const seo = isOtherTab ? liveListing.seo : (props.seo ?? liveListing?.seo ?? null);
+  const subCategoryName = isOtherTab ? liveListing.subCategoryName : ssrSubCategoryName;
+  const apiCategoryName = isOtherTab ? liveListing.categoryName : ssrCategoryName;
   const getDataFromApi = useGetDataFromApi();
   const shopCategories = useSelector((state: any) => state.shopCategories);
   const products = useSelector((state: any) => state.products);
@@ -176,6 +195,13 @@ const ShopDetails = (props: HomeProps) => {
       const successHandler = (data: any) => {
         dispatch(setProductList(data?.items));
         dispatch(setIsProductListLoading(false));
+        setLiveListing({
+          scid: String(scid ?? ''),
+          seo: data?.seo ?? null,
+          subCategoryName:
+            data?.name ?? data?.sub_categories?.find((sub: any) => String(sub.id) === String(scid))?.name ?? null,
+          categoryName: data?.parent_category_name ?? null
+        });
 
         dispatch(setShopSubCategories(data?.sub_categories));
         dispatch(setIsShopSubCategoriesFetched(false));
