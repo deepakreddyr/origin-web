@@ -266,18 +266,7 @@ const ShopDetails = (props: HomeProps) => {
       { '@type': 'ListItem', position: 3, name: seoLabel }
     ]
   };
-  // Only describes FAQs that are visible on the page (CategoryFaq renders the same list).
-  const faqStructuredData = seo?.faq?.length
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: seo.faq.map((entry) => ({
-          '@type': 'Question',
-          name: entry.question,
-          acceptedAnswer: { '@type': 'Answer', text: entry.answer }
-        }))
-      }
-    : null;
+  // No FAQPage structured data: Google only accepts it for FAQs visible on the page, and these are hidden.
 
   return (
     <Layout mainMenuItems={mainMenuItems} footerData={footerData} isHeaderSticky={true}>
@@ -293,9 +282,6 @@ const ShopDetails = (props: HomeProps) => {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbStructuredData) }}
         />
-        {faqStructuredData && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }} />
-        )}
       </Head>
       {/* <ShopHero /> */}
       {/* <FeatureStrip /> */}

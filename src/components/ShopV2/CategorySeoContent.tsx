@@ -30,27 +30,20 @@ interface CategoryFaqProps {
   faq?: SeoFaqItem[] | null;
 }
 
-// FAQ shown below the product grid. Answers stay in the HTML while collapsed (<details>).
+// FAQ below the product grid, for search engines only: rendered visually hidden like the intro, so it
+// never changes the category page layout.
 export const CategoryFaq = ({ faq }: CategoryFaqProps) => {
   if (!faq || faq.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-[1vw] mob:gap-[3vw] w-full pt-[3vw] mob:pt-[8vw]">
-      <h2 className="font-[Recoleta] font-semibold text-[1.8vw] mob:text-[5.5vw] text-[#231F20]">
-        Frequently asked questions
-      </h2>
-      <div className="flex flex-col">
-        {faq.map((item, index) => (
-          <details key={index} className="border-b border-[#e5e5e5] py-[1vw] mob:py-[3vw]">
-            <summary className="cursor-pointer font-[SofiaPro] font-semibold text-[1.1vw] mob:text-[4vw] text-[#231F20]">
-              {item.question}
-            </summary>
-            <p className="pt-[.6vw] mob:pt-[2vw] font-[SofiaPro] text-[1vw] mob:text-[3.8vw] leading-[1.5] text-[#4a4a4a]">
-              {item.answer}
-            </p>
-          </details>
-        ))}
-      </div>
+    <section className="sr-only">
+      <h2>Frequently asked questions</h2>
+      {faq.map((item, index) => (
+        <div key={index}>
+          <h3>{item.question}</h3>
+          <p>{item.answer}</p>
+        </div>
+      ))}
     </section>
   );
 };
