@@ -138,14 +138,29 @@ const runWidth = async (width) => {
     check(count((url) => url.includes('/data/globe.json')) === 0, 'globe.json not loaded before the Latitude step');
     check(await click(buttonByText('Continue')), 'continue to latitude');
     check(await waitFor(`${radios('Continent')}.length > 0`), 'latitude step renders (continents from the item call)');
-    check(await waitFor(`!!document.querySelector('[aria-label^="Interactive globe"] canvas')`, 25000), 'globe renders');
+    check(
+      await waitFor(`!!document.querySelector('[aria-label^="Interactive globe"] canvas')`, 25000),
+      'globe renders'
+    );
+    // home point: Bengaluru without a saved location, then the location from the skip-login popup
+    const home = () => evaluate(`document.querySelector('[data-home]')?.dataset.home`);
+    check((await home()) === '12.97,77.59', 'home point falls back to Bengaluru without a location');
+    await evaluate(
+      `localStorage.setItem('selected_address', JSON.stringify({ latitude: '13.0827', longitude: '80.2707', store_id: 1 })), window.dispatchEvent(new StorageEvent('storage')), true`
+    );
+    check(
+      await waitFor(`document.querySelector('[data-home]')?.dataset.home === '13.0827,80.2707'`, 3000),
+      'home point follows the saved location'
+    );
     check(
       await click(`${radios('Continent')}.find((b) => b.textContent.includes(${JSON.stringify(CONTINENT)}))`),
       `pick ${CONTINENT}`
     );
     await wait(3000);
     check(
-      await evaluate(`document.body.innerText.includes('Unlock a hidden harvest') && !document.body.innerText.includes('latitude')`),
+      await evaluate(
+        `document.body.innerText.includes('Unlock a hidden harvest') && !document.body.innerText.includes('latitude')`
+      ),
       'step 2 is titled Hidden harvest (no "latitude" copy left)'
     );
     check(

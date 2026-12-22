@@ -14,18 +14,18 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Continent } from './types';
-import { CHENNAI, CONTINENT_CENTRES } from './latitudeData';
+import { CONTINENT_CENTRES, GeoPoint } from './latitudeData';
 
 /**
  * 3D globe adapted from Aceternity's GitHub Globe (three-globe hex countries, arcs and rings),
  * restyled in Origin colours and driven with plain three.js. The chosen continent lights up,
- * the camera turns to face it and an arc flies to Chennai.
+ * the camera turns to face it and an arc flies to the visitor's location.
  */
 
 const CAMERA_DISTANCE = 300;
 const MUTED_HEX = '#DCD4C3';
 const PICKABLE_HEX = '#B3A78E';
-const CHENNAI_COLOUR = '#FAC510';
+const HOME_COLOUR = '#FAC510';
 
 interface CountryFeature {
   properties: { continent: string; name: string };
@@ -65,6 +65,8 @@ interface GlobeProps {
   continents: Continent[];
   selected: Continent | null;
   onSelect: (continent: Continent) => void;
+  // the visitor's location: the arc ends here
+  home: GeoPoint;
 }
 
 interface GlobeRuntime {
@@ -74,7 +76,7 @@ interface GlobeRuntime {
   reduceMotion: boolean;
 }
 
-const Globe: React.FC<GlobeProps> = ({ continents, selected, onSelect }) => {
+const Globe: React.FC<GlobeProps> = ({ continents, selected, onSelect, home }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const runtimeRef = useRef<GlobeRuntime | null>(null);
   // latest props for the long-lived event handlers
@@ -206,8 +208,7 @@ const Globe: React.FC<GlobeProps> = ({ continents, selected, onSelect }) => {
           .showAtmosphere(true)
           .atmosphereColor('#E9E1CF')
           .atmosphereAltitude(0.12)
-          .pointsData([{ ...CHENNAI }])
-          .pointColor(() => CHENNAI_COLOUR)
+          .pointColor(() => HOME_COLOUR)
           .pointAltitude(0.01)
           .pointRadius(0.9)
           .arcStroke(0.6)
@@ -258,32 +259,31 @@ const Globe: React.FC<GlobeProps> = ({ continents, selected, onSelect }) => {
 
     const centre = selected ? CONTINENT_CENTRES[selected.slug] : null;
     globe
-      .arcsData(
-        centre ? [{ startLat: centre.lat, startLng: centre.lng, endLat: CHENNAI.lat, endLng: CHENNAI.lng }] : []
-      )
-      .arcColor(() => [accent, CHENNAI_COLOUR])
+      .pointsData([{ ...home }])
+      .arcsData(centre ? [{ startLat: centre.lat, startLng: centre.lng, endLat: home.lat, endLng: home.lng }] : [])
+      .arcColor(() => [accent, HOME_COLOUR])
       .ringsData(
         centre
           ? [
               { ...centre, colour: accent },
-              { ...CHENNAI, colour: CHENNAI_COLOUR }
+              { ...home, colour: HOME_COLOUR }
             ]
-          : [{ ...CHENNAI, colour: CHENNAI_COLOUR }]
+          : [{ ...home, colour: HOME_COLOUR }]
       )
       .ringColor((ring: any) => (t: number) => hexToRgba(ring.colour, 1 - t));
 
     controls.autoRotate = !runtime.reduceMotion && !selected;
     if (centre) {
-      // aim between the continent and Chennai so the whole arc stays in view
+      // aim between the continent and home so the whole arc stays in view
       const from = globe.getCoords(centre.lat, centre.lng, 0);
-      const to = globe.getCoords(CHENNAI.lat, CHENNAI.lng, 0);
+      const to = globe.getCoords(home.lat, home.lng, 0);
       runtime.targetDirection = new Vector3(from.x, from.y, from.z)
         .normalize()
         .multiplyScalar(0.6)
         .add(new Vector3(to.x, to.y, to.z).normalize().multiplyScalar(0.4))
         .normalize();
     }
-  }, [selected, continents, status]);
+  }, [selected, continents, status, home]);
 
   // Without WebGL the continent picker beside the globe still works
   if (status === 'failed') return null;
@@ -292,6 +292,7 @@ const Globe: React.FC<GlobeProps> = ({ continents, selected, onSelect }) => {
     <div
       ref={containerRef}
       className="relative w-full h-[300px] sm:h-[420px]"
+      data-home={`${home.lat},${home.lng}`}
       role="img"
       aria-label="Interactive globe. Drag to spin, tap a continent to choose it."
     >

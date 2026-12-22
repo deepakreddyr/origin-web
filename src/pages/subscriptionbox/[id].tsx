@@ -2,6 +2,7 @@ import React from 'react';
 import { GetServerSideProps } from 'next';
 import Layout from '@/components/Layout';
 import CustomHead from '@/components/shared/CustomHead';
+import { SUBSCRIPTION_SEO } from '@/components/subscription/subscriptionSeo';
 import { FooterDataType, MainMenuType } from '@/utilities/types';
 import SubscriptionProductDetails from '@/components/subscription/pdp/SubscriptionProductDetails';
 import SubscriptionBoxHeader from '@/components/subscription/SubscriptionBoxHeader';
@@ -20,10 +21,7 @@ const SubscriptionPDPPage = ({ mainMenuItems, footerData }: SubscriptionPDPPageP
       isHeaderSticky={true}
       useTopPadding={false}
     >
-      <CustomHead
-        title="Curated Mixed Basket | Subscription Box | Origin Fresh"
-        description="A curated weekly harmony of staple cooking greens, root crops, aromatics, and orchard snacks fresh from certified regenerative farms."
-      />
+      <CustomHead title={SUBSCRIPTION_SEO.title} description={SUBSCRIPTION_SEO.description} />
       <SubscriptionBoxHeader isHeaderSticky={true} />
       <main className="bg-white pt-[65px] md:pt-[72px]">
         <SubscriptionProductDetails />

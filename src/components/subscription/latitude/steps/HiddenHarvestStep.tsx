@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Continent } from '../types';
+import { DEFAULT_HOME, GeoPoint, getHomePoint } from '../latitudeData';
 import HiddenHarvestCard from '../HiddenHarvestCard';
 import { FreePill, Segmented, StepTitle } from '../ui';
 
@@ -21,32 +22,46 @@ interface HiddenHarvestStepProps {
 }
 
 // Step 2: pick the continent whose free surprises ride along in every crate
-const HiddenHarvestStep: React.FC<HiddenHarvestStepProps> = ({ continents, selected, onSelect }) => (
-  <>
-    <div className="flex items-start gap-3">
-      <StepTitle title="Unlock a hidden harvest" subtitle="Free surprises from a faraway continent, in every crate." />
-      <FreePill className="mt-1.5 sm:mt-2.5" />
-    </div>
-    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_380px] gap-4 md:gap-10 items-center">
-      <div className="min-w-0 -mx-4 sm:mx-0">
-        <Globe continents={continents} selected={selected} onSelect={onSelect} />
-      </div>
-      <div className="flex flex-col gap-4 min-w-0">
-        <Segmented
-          ariaLabel="Continent"
-          value={selected?.slug ?? null}
-          onChange={(slug) => {
-            const continent = continents.find((item) => item.slug === slug);
-            if (continent) onSelect(continent);
-          }}
-          activeColor={selected?.accent_color}
-          columns="grid-cols-2"
-          options={continents.map((continent) => ({ value: continent.slug, label: continent.name }))}
+const HiddenHarvestStep: React.FC<HiddenHarvestStepProps> = ({ continents, selected, onSelect }) => {
+  // the visitor's location lives in localStorage, so read it after mount (and when another tab changes it)
+  const [home, setHome] = useState<GeoPoint>(DEFAULT_HOME);
+  useEffect(() => {
+    const update = () => setHome(getHomePoint());
+    update();
+    window.addEventListener('storage', update);
+    return () => window.removeEventListener('storage', update);
+  }, []);
+
+  return (
+    <>
+      <div className="flex items-start gap-3">
+        <StepTitle
+          title="Unlock a hidden harvest"
+          subtitle="Free surprises from a faraway continent, in every crate."
         />
-        <HiddenHarvestCard continent={selected} />
+        <FreePill className="mt-1.5 sm:mt-2.5" />
       </div>
-    </div>
-  </>
-);
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_380px] gap-4 md:gap-10 items-center">
+        <div className="min-w-0 -mx-4 sm:mx-0">
+          <Globe continents={continents} selected={selected} onSelect={onSelect} home={home} />
+        </div>
+        <div className="flex flex-col gap-4 min-w-0">
+          <Segmented
+            ariaLabel="Continent"
+            value={selected?.slug ?? null}
+            onChange={(slug) => {
+              const continent = continents.find((item) => item.slug === slug);
+              if (continent) onSelect(continent);
+            }}
+            activeColor={selected?.accent_color}
+            columns="grid-cols-2"
+            options={continents.map((continent) => ({ value: continent.slug, label: continent.name }))}
+          />
+          <HiddenHarvestCard continent={selected} />
+        </div>
+      </div>
+    </>
+  );
+};
 
 export default HiddenHarvestStep;

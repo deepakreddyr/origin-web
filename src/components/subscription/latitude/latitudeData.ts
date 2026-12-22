@@ -1,3 +1,4 @@
+import { getAddressAndStoreId } from '@/utilities/utils';
 import { BasketType } from './types';
 
 export interface GeoPoint {
@@ -5,8 +6,16 @@ export interface GeoPoint {
   lng: number;
 }
 
-// Where every crate lands
-export const CHENNAI: GeoPoint = { lat: 13.08, lng: 80.27 };
+// Where crates land when the visitor hasn't picked a location yet (the store city)
+export const DEFAULT_HOME: GeoPoint = { lat: 12.97, lng: 77.59 };
+
+// The visitor's location from the skip-login location popup or their saved address
+export const getHomePoint = (): GeoPoint => {
+  const address = getAddressAndStoreId();
+  const lat = Number(address?.latitude);
+  const lng = Number(address?.longitude);
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0 ? { lat, lng } : DEFAULT_HOME;
+};
 
 // Point the globe turns to for each continent, keyed by the backend continent slug
 export const CONTINENT_CENTRES: Record<string, GeoPoint> = {
