@@ -13,6 +13,7 @@ import {
   buildBasketSeo
 } from '@/components/subscription/subscriptionSeo';
 import { unprotectedUrl } from '@/url';
+import { originData } from '@/utilities/originData';
 
 interface LatitudeBuildPageProps {
   mainMenuItems: MainMenuType[];
@@ -52,8 +53,7 @@ export const getServerSideProps: GetServerSideProps = async ({ query, res }) => 
   const basketId = basket && /^\d+$/.test(basket) ? Number(basket) : null;
 
   try {
-    const [menuResponse, basketResponse] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+    const [basketResponse] = await Promise.all([
       // Public skip-login item detail (default store), like the product page: only feeds the head
       basketId
         ? fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['searchForProduct']}/${basketId}`).catch(
@@ -61,7 +61,7 @@ export const getServerSideProps: GetServerSideProps = async ({ query, res }) => 
           )
         : Promise.resolve(null)
     ]);
-    const originApiData = await menuResponse.json();
+    const originApiData = originData;
     const { mainMenuItems, footerData } = originApiData;
     const basketSeo =
       basketId && basketResponse?.ok ? buildBasketSeo(basketId, await basketResponse.json().catch(() => null)) : null;

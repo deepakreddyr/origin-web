@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import CustomHead from '@/components/shared/CustomHead';
 import { setIsSidebarOpen, setTabType } from '@/store/slice/loginSlice';
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
+import { originData } from '@/utilities/originData';
 interface layoutProp {
   mainMenuItems: MainMenuType[];
   footerData: FooterDataType;
@@ -52,8 +53,7 @@ export default OrderDetailsPage;
 
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
 
     const { mainMenuItems, footerData } = originApiData;
     return {

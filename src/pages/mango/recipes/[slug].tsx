@@ -7,6 +7,7 @@ import CustomHead from '@/components/shared/CustomHead';
 import { FooterDataType, MainMenuType } from '@/utilities/types';
 import MangoHeader from '@/components/Mango/MangoHeader';
 import { Calendar } from 'lucide-react';
+import { originData } from '@/utilities/originData';
 
 interface MangoRecipeDetailPageProps {
   slug: string;
@@ -337,8 +338,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const { slug } = context.params as { slug: string };
 
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
     const { mainMenuItems, footerData } = originApiData;
     return { props: { slug, mainMenuItems: mainMenuItems || [], footerData: footerData || {} } };
   } catch (error) {

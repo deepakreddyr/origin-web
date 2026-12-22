@@ -4,6 +4,7 @@ import Layout from '@/components/Layout';
 import CustomHead from '@/components/shared/CustomHead';
 import CreatorDashboard from '@/features/Creators/Dashboard';
 import { FooterDataType, MainMenuType } from '@/utilities/types';
+import { originData } from '@/utilities/originData';
 
 interface CreatorDashboardPageProps {
   mainMenuItems: MainMenuType[];
@@ -23,8 +24,7 @@ const CreatorDashboardPage = ({ mainMenuItems, footerData }: CreatorDashboardPag
 
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const { mainMenuItems, footerData } = await response.json();
+    const { mainMenuItems, footerData } = originData;
     return { props: { mainMenuItems: mainMenuItems || [], footerData: footerData || {} } };
   } catch (error) {
     console.error('Error fetching layout data for creator dashboard:', error);

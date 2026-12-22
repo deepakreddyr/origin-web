@@ -24,6 +24,7 @@ import { protectedUrl } from '@/url';
 import { setIsSidebarOpen, setTabType } from '@/store/slice/loginSlice';
 import CustomHead from '@/components/shared/CustomHead';
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
+import { originData } from '@/utilities/originData';
 // --- END ASSUMED IMPORT ---
 
 // Updated Product interface to match your API response
@@ -477,8 +478,7 @@ const SearchResults = (props: HomeProps) => {
 
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
 
     const { mainMenuItems, footerData } = originApiData;
     return {

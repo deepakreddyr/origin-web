@@ -5,6 +5,7 @@ import { ItemSeo } from '@/utilities/types';
 import { useMediaQuery } from '@/utilities/hooks/useMediaQuery';
 import { GetServerSideProps } from 'next';
 import CategorySection from '@/components/ShopV2/CategorySection';
+import { originData } from '@/utilities/originData';
 
 interface UOM {
   price: number;
@@ -67,8 +68,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
   }
 
   try {
-    const [menuResponse, productResponse] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+    const [productResponse] = await Promise.all([
       // Public skip-login endpoint: works without a token or store-id, so crawlers get default-store data.
       fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['searchForProduct']}/${id}`)
     ]);
@@ -77,7 +77,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
       return { notFound: true };
     }
 
-    const originApiData = await menuResponse.json();
+    const originApiData = originData;
     const { mainMenuItems, footerData } = originApiData;
     const productData = productResponse.ok ? await productResponse.json() : null;
 

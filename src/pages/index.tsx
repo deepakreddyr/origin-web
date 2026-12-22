@@ -36,6 +36,7 @@ import PopularProduce from '@/components/ShopV2/PopularProduce';
 import PopularProduceMob from '@/components/ShopV2/PopularProduceMob';
 import ScrollUnderline from '@/components/shared/ScrollUnderline';
 import ScrollReveal from '@/components/shared/ScrollReveal';
+import { originData } from '@/utilities/originData';
 
 interface HomeProps {
   uspCardsData: UspCardsData;
@@ -422,12 +423,11 @@ const Home = ({
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
-    const [response, homepageResponse] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+    const [homepageResponse] = await Promise.all([
       // Public skip-login endpoint: no token or store-id needed, returns default-store homepage data.
       fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getHomepage']).catch(() => null)
     ]);
-    const originApiData = await response.json();
+    const originApiData = originData;
     const homepageJson = homepageResponse?.ok ? await homepageResponse.json().catch(() => null) : null;
     // Same HTML for every visitor (personalisation happens client-side), so it is safe to cache at the edge.
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');

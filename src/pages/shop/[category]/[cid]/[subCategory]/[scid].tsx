@@ -38,6 +38,7 @@ import FeaturedProduct from '@/components/ShopV2/FeaturedProduct';
 import WhyOriginAndTestimonial from '@/components/ShopV2/WhyOriginAndTestimonial';
 import CustomHead from '@/components/shared/CustomHead';
 import { CategoryFaq, CategoryIntro } from '@/components/ShopV2/CategorySeoContent';
+import { originData } from '@/utilities/originData';
 
 interface HomeProps {
   mainMenuItems: MainMenuType[];
@@ -313,8 +314,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
   }
 
   try {
-    const [menuResponse, categoryResponse] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+    const [categoryResponse] = await Promise.all([
       // Public skip-login endpoint: no token or store-id needed, returns default-store items.
       fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['getCategories']}/${cid}/sub-categories/${scid}`
@@ -325,7 +325,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
       return { notFound: true };
     }
 
-    const { mainMenuItems, footerData } = await menuResponse.json();
+    const { mainMenuItems, footerData } = originData;
     const categoryJson = categoryResponse?.ok ? await categoryResponse.json().catch(() => null) : null;
     const subCategoryName =
       categoryJson?.name ?? categoryJson?.sub_categories?.find((sub: any) => String(sub.id) === scid)?.name ?? null;

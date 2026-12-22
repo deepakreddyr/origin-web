@@ -4,6 +4,7 @@ import Layout from '@/components/Layout';
 import { FooterDataType, MainMenuType } from '@/utilities/types';
 import MangoHeader from '@/components/Mango/MangoHeader';
 import ProductDetailsWrapper from '@/components/productDetails/ProductDetailsWrapper';
+import { originData } from '@/utilities/originData';
 
 interface MangoProductDetailPageProps {
   slug: string;
@@ -32,8 +33,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const { slug } = context.params as { slug: string };
 
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
     const { mainMenuItems, footerData } = originApiData;
     return { props: { slug, mainMenuItems: mainMenuItems || [], footerData: footerData || {} } };
   } catch (error) {

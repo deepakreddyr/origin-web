@@ -15,6 +15,7 @@ import CreatorCommunity from '@/components/creators/CreatorCommunity';
 import CreatorApplyForm from '@/components/creators/CreatorApplyForm';
 import CreatorFaq from '@/components/creators/CreatorFaq';
 import CreatorFinalCta from '@/components/creators/CreatorFinalCta';
+import { originData } from '@/utilities/originData';
 
 interface CreatorsPageProps {
   mainMenuItems: MainMenuType[];
@@ -48,8 +49,7 @@ const CreatorsPage = ({ mainMenuItems, footerData }: CreatorsPageProps) => (
 
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const { mainMenuItems, footerData } = await response.json();
+    const { mainMenuItems, footerData } = originData;
     return { props: { mainMenuItems: mainMenuItems || [], footerData: footerData || {} } };
   } catch (error) {
     console.error('Error fetching layout data for creators page:', error);

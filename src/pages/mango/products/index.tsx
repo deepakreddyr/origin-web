@@ -13,6 +13,7 @@ import { Product } from '@/components/shared/UOMPopup';
 import { useEffect, useState } from 'react';
 import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import { getAddressAndStoreId } from '@/utilities/utils';
+import { originData } from '@/utilities/originData';
 
 interface MangoProductsPageProps {
   mainMenuItems: MainMenuType[];
@@ -154,8 +155,7 @@ const MangoProductsPage = ({ mainMenuItems, footerData }: MangoProductsPageProps
 
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
     const { mainMenuItems, footerData } = originApiData;
     return { props: { mainMenuItems: mainMenuItems || [], footerData: footerData || {} } };
   } catch (error) {

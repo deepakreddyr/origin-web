@@ -15,6 +15,7 @@ import SubscriptionCta from '@/components/subscription/SubscriptionCta';
 import SubscriptionHeader from '@/components/subscription/SubscriptionHeader';
 import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import { protectedUrl, unprotectedUrl } from '@/url';
+import { originData } from '@/utilities/originData';
 
 interface SubscriptionPageProps {
   mainMenuItems: MainMenuType[];
@@ -72,8 +73,7 @@ const SubscriptionPage = ({ mainMenuItems, footerData }: SubscriptionPageProps) 
 
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
     const { mainMenuItems, footerData } = originApiData;
 
     return {

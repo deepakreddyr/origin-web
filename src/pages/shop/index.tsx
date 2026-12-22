@@ -26,6 +26,7 @@ import { ShopHeroSingle } from '@/components/ShopV2/ShopHero';
 import CustomHead from '@/components/shared/CustomHead';
 import CategorySection from '@/components/ShopV2/CategorySection';
 import ScrollReveal from '@/components/shared/ScrollReveal';
+import { originData } from '@/utilities/originData';
 
 interface HomeProps {
   mainMenuItems: MainMenuType[];
@@ -230,12 +231,11 @@ const ShopPage = (props: HomeProps) => {
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
-    const [response, shopResponse] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`),
+    const [shopResponse] = await Promise.all([
       // Public skip-login endpoint: no token or store-id needed, returns default-store catalogue.
       fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getShopDetails']).catch(() => null)
     ]);
-    const originApiData = await response.json();
+    const originApiData = originData;
     const shopJson = shopResponse?.ok ? await shopResponse.json().catch(() => null) : null;
 
     // Same HTML for every visitor (personalisation happens client-side), so it is safe to cache at the edge.

@@ -6,6 +6,7 @@ import { SUBSCRIPTION_SEO } from '@/components/subscription/subscriptionSeo';
 import { FooterDataType, MainMenuType } from '@/utilities/types';
 import SubscriptionProductDetails from '@/components/subscription/pdp/SubscriptionProductDetails';
 import SubscriptionBoxHeader from '@/components/subscription/SubscriptionBoxHeader';
+import { originData } from '@/utilities/originData';
 
 interface SubscriptionPDPPageProps {
   mainMenuItems: MainMenuType[];
@@ -32,8 +33,7 @@ const SubscriptionPDPPage = ({ mainMenuItems, footerData }: SubscriptionPDPPageP
 
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
     const { mainMenuItems, footerData } = originApiData;
 
     return {

@@ -14,6 +14,7 @@ import { setIsShopCategoriesFetched, setShopCategories } from '@/store/slice/sho
 import { useDispatch } from 'react-redux';
 import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import CustomHead from '@/components/shared/CustomHead';
+import { originData } from '@/utilities/originData';
 
 const AboutUsPage = (props: any) => {
   const { mainMenuItems, footerData } = props;
@@ -75,8 +76,7 @@ const AboutUsPage = (props: any) => {
 };
 export const getServerSideProps: GetServerSideProps = async () => {
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/originApi`);
-    const originApiData = await response.json();
+    const originApiData = originData;
 
     const { mainMenuItems, footerData } = originApiData;
     return {
