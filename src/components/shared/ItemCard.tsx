@@ -163,13 +163,20 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
       />
 
       <div className="w-full md:max-w-[16.67vw] mob:max-w-[40vw] text-start relative mx-auto">
-        <button onClick={handleNavigation} className="cursor-pointer w-full text-start group">
+        {/* a div, not a button: it holds the media swipe controls and the add/notify buttons */}
+        <div
+          role="link"
+          tabIndex={0}
+          onClick={handleNavigation}
+          onKeyDown={(event) => {
+            if (event.target === event.currentTarget && event.key === 'Enter') handleNavigation();
+          }}
+          className="cursor-pointer w-full text-start group"
+        >
           {/* Image Container */}
           <div className="relative bg-primary-100 flex items-center justify-center w-[16.67vw] mob:w-[40vw] h-[14.5vw] mob:h-[38vw] rounded-[1.67vw] mob:rounded-[4.1vw] overflow-hidden">
-            <div
-              className={`relative w-full h-full transition-transform duration-500 group-hover:scale-105 ${!selectedUOM.is_available ? 'grayscale' : ''}`}
-            >
-              {/* first of the item's media (video or image), else its main image */}
+            <div className={`relative w-full h-full ${!selectedUOM.is_available ? 'grayscale' : ''}`}>
+              {/* the item's media (videos and images), swipeable when there is more than one */}
               <ItemCardMedia item={itemDetails} />
             </div>
 
@@ -289,7 +296,7 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
               )}
             </div>
           </div>
-        </button>
+        </div>
 
         {requiresSelection && (
           <UOMPopup
