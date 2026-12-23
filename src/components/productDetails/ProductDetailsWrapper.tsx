@@ -32,6 +32,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { setLoginDetails } from '@/store/slice/loginSlice';
 import { TabTypeConstant } from '../Login/constants/tabTypeContent';
+import { CardMedia, CardVideo, getCardMediaList } from '@/components/shared/ItemCardMedia';
 
 // Type definitions
 interface UOM {
@@ -72,6 +73,7 @@ interface ProductItem {
   image: string;
   website_image?: string;
   multiple_images?: string[];
+  video?: string | null;
   tag_url: string | null;
   bg_color: string;
   navigation: {
@@ -79,6 +81,8 @@ interface ProductItem {
   };
   is_greyed: boolean;
   is_available: boolean;
+  // sent by the list APIs; the detail API sends is_available
+  availability?: boolean;
   is_waitlist?: boolean;
   show_waitlist_button?: boolean;
   is_orderable: boolean;
@@ -313,9 +317,10 @@ const NutritionBenefits: React.FC<{ info: ProductInfo }> = ({ info }) => {
   );
 };
 
+// Same media as the product card (video, then multiple images, else the main image), swipeable
 const ImageGallery: React.FC<{
-  mainImage: string;
-  multipleImages?: string[];
+  media: CardMedia[];
+  poster?: string;
   productName: string;
   isAvailable: boolean;
   conversionText?: string;
@@ -323,8 +328,8 @@ const ImageGallery: React.FC<{
   isDesktop?: boolean;
   isMangoPage?: boolean;
 }> = ({
-  mainImage,
-  multipleImages = [],
+  media,
+  poster,
   productName,
   isAvailable,
   conversionText,
@@ -332,8 +337,12 @@ const ImageGallery: React.FC<{
   isDesktop,
   isMangoPage = false
 }) => {
-  const images = [mainImage, ...multipleImages].filter(Boolean);
+  const images = media;
   const [currentIndex, setCurrentIndex] = useState(0);
+  const mediaKey = media.map((entry) => entry.url).join('|');
+
+  // back to the first slide when the product (and so its media) changes
+  useEffect(() => setCurrentIndex(0), [mediaKey]);
 
   const handleDragEnd = (_: any, info: any) => {
     const threshold = 30;
@@ -358,16 +367,21 @@ const ImageGallery: React.FC<{
         dragMomentum={false}
         onDragEnd={handleDragEnd}
       >
-        {images.map((img, i) => (
-          <div key={i} className="min-w-full h-full relative">
-            <Image
-              src={img}
-              fill
-              alt={`${productName} image ${i + 1}`}
-              style={{ objectFit: 'cover' }}
-              priority={i === 0}
-              unoptimized
-            />
+        {images.map((entry, i) => (
+          <div key={entry.url} className="min-w-full h-full relative">
+            {entry.type === 'video' ? (
+              // plays muted and looped only while it is the visible slide
+              <CardVideo url={entry.url} poster={poster} label={`${productName} video ${i + 1}`} />
+            ) : (
+              <Image
+                src={entry.url}
+                fill
+                alt={`${productName} image ${i + 1}`}
+                style={{ objectFit: 'cover' }}
+                priority={i === 0}
+                unoptimized
+              />
+            )}
           </div>
         ))}
       </motion.div>
@@ -696,6 +710,14 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
       ? `${frontendUrl}/${encodeURIComponent(productDetails.item.name.replace(/ /g, '-').toLowerCase())}/${productDetails.item.id}`
       : `${frontendUrl}${cleanPath}`;
 
+  // gallery: the same media as the product card (video, then multiple images, else the main image)
+  const galleryMainImage = (isMangoPage ? productDetails.item.website_image : null) || productDetails.item.image;
+  const galleryMedia = getCardMediaList({
+    image: galleryMainImage,
+    video: productDetails.item.video,
+    multiple_images: productDetails.item.multiple_images
+  });
+
   const seoData = {
     title: seo?.title || `${productDetails.item.name || 'Product'} - Buy Online`,
     // Marketing-written description is used as-is; generated text is trimmed to a snippet length.
@@ -715,7 +737,11 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
       `${frontendUrl}/assets/images/Web_Banner_OG.png`,
     price: defaultUOM?.price || 0,
     currency: 'INR',
-    availability: productDetails.item.is_available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    // in stock only when the item is available and so is the default pack size whose price is shown
+    availability:
+      (productDetails.item.availability ?? productDetails.item.is_available) && defaultUOM?.is_available !== false
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
     url: currentUrl
   };
 
@@ -743,7 +769,16 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
         price: seoData.price,
         priceValidUntil: priceValidUntil.toISOString().split('T')[0],
         availability: seoData.availability,
-        itemCondition: 'https://schema.org/NewCondition'
+        itemCondition: 'https://schema.org/NewCondition',
+        // the refund policy page (returns within 6 hours of delivery, with prior approval from support);
+        // schema.org counts return windows in whole days, so 1 day is the shortest it can state
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'IN',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 1,
+          merchantReturnLink: `${frontendUrl}/refund-policy`
+        }
       }
     })
   };
@@ -845,8 +880,8 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
               <div className="flex flex-col items-center bg-primary-100 rounded-[24px] overflow-hidden border border-[#EDE6CC]/50">
                 <div className="relative w-full aspect-square bg-transparent">
                   <ImageGallery
-                    mainImage={(isMangoPage ? productDetails.item.website_image : null) || productDetails.item.image}
-                    // multipleImages={productDetails.item.multiple_images}
+                    media={galleryMedia}
+                    poster={galleryMainImage}
                     productName={productDetails.item.name}
                     isAvailable={defaultUOM?.is_available && productDetails.item.is_available}
                     conversionText={defaultUOM?.conversion_text}
@@ -941,8 +976,8 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
                 <div className="bg-primary-100 rounded-[32px] border border-[#EDE6CC]/50 flex items-center justify-center min-h-[500px] overflow-hidden relative">
                   <div className="relative w-full h-full aspect-square">
                     <ImageGallery
-                      mainImage={(isMangoPage ? productDetails.item.website_image : null) || productDetails.item.image}
-                      // multipleImages={productDetails.item.multiple_images}
+                      media={galleryMedia}
+                      poster={galleryMainImage}
                       productName={productDetails.item.name}
                       isAvailable={defaultUOM?.is_available && productDetails.item.is_available}
                       conversionText={defaultUOM?.conversion_text}

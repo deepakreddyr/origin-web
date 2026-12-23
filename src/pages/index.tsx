@@ -37,6 +37,7 @@ import PopularProduceMob from '@/components/ShopV2/PopularProduceMob';
 import ScrollUnderline from '@/components/shared/ScrollUnderline';
 import ScrollReveal from '@/components/shared/ScrollReveal';
 import { originData } from '@/utilities/originData';
+import { PageSeo, listingStructuredData } from '@/utilities/listingSeo';
 
 interface HomeProps {
   uspCardsData: UspCardsData;
@@ -47,6 +48,8 @@ interface HomeProps {
   mainMenuItems: MainMenuType[];
   footerData: FooterDataType;
   initialHomepageData: any;
+  // page SEO edited in admin Settings (null: use the defaults below)
+  homepageSeo?: PageSeo | null;
 }
 
 const organizationStructuredData = {
@@ -90,7 +93,8 @@ const Home = ({
   testimonials,
   mainMenuItems,
   footerData,
-  initialHomepageData
+  initialHomepageData,
+  homepageSeo
 }: HomeProps) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
@@ -164,8 +168,11 @@ const Home = ({
     <div className="overflow-x-hidden max-w-full relative">
       <Layout isHeaderSticky={true} mainMenuItems={mainMenuItems} footerData={footerData} transparentColor="white">
         <CustomHead
-          title="Origin Fresh | Fresh Produce Delivered to Your Doorstep"
-          description="Shop for the freshest organic fruits, vegetables, and exotic produce at Origin Fresh. Quality guaranteed, delivered straight to your home."
+          title={homepageSeo?.title || 'Origin Fresh | Fresh Produce Delivered to Your Doorstep'}
+          description={
+            homepageSeo?.description ||
+            'Shop for the freshest organic fruits, vegetables, and exotic produce at Origin Fresh. Quality guaranteed, delivered straight to your home.'
+          }
         />
         <Head>
           <script
@@ -176,6 +183,10 @@ const Home = ({
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteStructuredData) }}
           />
+          {/* category grid and recommendation rows, from the server-rendered sections */}
+          {listingStructuredData(initialHomepageData).map((list, index) => (
+            <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }} />
+          ))}
         </Head>
         {/* <OriginHero /> */}
         {/* <ShopHeroSingle
@@ -441,7 +452,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
         testimonials,
         mainMenuItems,
         footerData,
-        initialHomepageData: homepageJson?.data ?? null
+        initialHomepageData: homepageJson?.data ?? null,
+        homepageSeo: homepageJson?.seo ?? null
       }
     };
   } catch (error) {
@@ -455,7 +467,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
         testimonials: [],
         mainMenuItems: [],
         footerData: {},
-        initialHomepageData: null
+        initialHomepageData: null,
+        homepageSeo: null
       }
     };
   }

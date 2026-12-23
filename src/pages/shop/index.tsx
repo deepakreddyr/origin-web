@@ -23,19 +23,23 @@ import DownloadAppWrapper from '@/components/downloadApp/DownloadAppWrapper';
 import FeatureStrip from '@/components/ShopV2/FeatureStrip';
 import WhyOriginBanner from '@/components/ShopV2/WhyOriginBanner';
 import { ShopHeroSingle } from '@/components/ShopV2/ShopHero';
+import Head from 'next/head';
 import CustomHead from '@/components/shared/CustomHead';
 import CategorySection from '@/components/ShopV2/CategorySection';
 import ScrollReveal from '@/components/shared/ScrollReveal';
 import { originData } from '@/utilities/originData';
+import { PageSeo, listingStructuredData } from '@/utilities/listingSeo';
 
 interface HomeProps {
   mainMenuItems: MainMenuType[];
   footerData: FooterDataType;
   initialShopData?: any[] | null;
+  // page SEO edited in admin Settings (null: use the defaults below)
+  shopSeo?: PageSeo | null;
 }
 
 const ShopPage = (props: HomeProps) => {
-  const { mainMenuItems, footerData, initialShopData } = props;
+  const { mainMenuItems, footerData, initialShopData, shopSeo } = props;
   const isMobile = useMediaQuery(650);
   const [loading, setLoading] = useState(!initialShopData?.length);
   const [showDownloadApp, setShowDownloadApp] = useState(false);
@@ -221,9 +225,18 @@ const ShopPage = (props: HomeProps) => {
   return (
     <Layout mainMenuItems={mainMenuItems} isHeaderSticky={true} footerData={footerData}>
       <CustomHead
-        title="Shop Fresh Produce | Origin Fresh"
-        description="Browse our wide selection of fresh fruits, vegetables, and kitchen essentials. Handpicked and delivered fresh."
+        title={shopSeo?.title || 'Shop Fresh Produce | Origin Fresh'}
+        description={
+          shopSeo?.description ||
+          'Browse our wide selection of fresh fruits, vegetables, and kitchen essentials. Handpicked and delivered fresh.'
+        }
       />
+      {/* category grid and recommendation rows, from the server-rendered sections */}
+      <Head>
+        {listingStructuredData(initialShopData).map((list, index) => (
+          <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }} />
+        ))}
+      </Head>
       {loading ? <PageLoader /> : <LoadedUI />}
     </Layout>
   );
@@ -246,7 +259,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       props: {
         mainMenuItems,
         footerData,
-        initialShopData: shopJson?.data ?? null
+        initialShopData: shopJson?.data ?? null,
+        shopSeo: shopJson?.seo ?? null
       }
     };
   } catch (error) {
@@ -255,7 +269,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
       props: {
         mainMenuItems: [],
         footerData: {},
-        initialShopData: null
+        initialShopData: null,
+        shopSeo: null
       }
     };
   }

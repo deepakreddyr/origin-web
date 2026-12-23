@@ -31,7 +31,7 @@ export const getCardMediaList = (item: MediaItem): CardMedia[] => {
 };
 
 // Plays muted and looped only while it is the visible slide of a card that is on screen
-const CardVideo = ({ url, poster, label }: { url: string; poster?: string; label: string }) => {
+export const CardVideo = ({ url, poster, label }: { url: string; poster?: string; label: string }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
