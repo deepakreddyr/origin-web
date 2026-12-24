@@ -78,9 +78,9 @@ export const originData: OriginData = {
     ],
     footerLinksSecondary: [
       { text: 'Terms and Conditions', href: 'terms-and-conditions' },
-      { text: 'Privacy policy', href: 'privacy-policy' }
+      { text: 'Privacy policy', href: 'privacy-policy' },
+      { text: 'Refund Policy', href: 'refund-policy' }
       //   { text: 'Shipping Details', href: '#' },
-      //   { text: 'Refund Policy', href: '#' }
     ],
     contactDetails: {
       address: '2nd floor, 838, 7th main road, 2nd stage, Indiranagar, Bengaluru, Bengaluru Urban, Karnataka, 560038',
