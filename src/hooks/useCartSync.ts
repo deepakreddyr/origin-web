@@ -2,6 +2,7 @@ import { useCartStore } from './useCartStore';
 import { useSendDataToApi } from '@/utilities/hooks/useSendDataToApi';
 import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import { getAddressAndStoreId, prepareCartItemsToApi } from '@/utilities/utils';
+import { isBasketProduct } from '@/utilities/basket';
 import { protectedUrl } from '@/url';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -107,17 +108,19 @@ export const useCartSync = () => {
     isSyncingInProgress = true;
 
     // The add API already replaces the whole cart for this delivery type, and it validates baskets
-    // before deleting anything. Clearing first would wipe the cart if a stale basket is rejected,
-    // so only clear when there is nothing to send.
+    // before deleting anything. Clearing first would wipe the cart if a stale basket is rejected, so
+    // carts with a basket skip the clear. Every other cart keeps the original clear-then-add flow.
     const lsKey = isMangoPage ? 'mango_cart_items' : 'cart_items';
-    let hasItemsToSend = false;
+    let skipClear = false;
     try {
-      hasItemsToSend = prepareCartItemsToApi(JSON.parse(localStorage.getItem(lsKey) || '[]')).items.length > 0;
+      const localItems = JSON.parse(localStorage.getItem(lsKey) || '[]');
+      skipClear =
+        prepareCartItemsToApi(localItems).items.length > 0 && localItems.some((item: any) => isBasketProduct(item));
     } catch (e) {
-      hasItemsToSend = false;
+      skipClear = false;
     }
 
-    if (hasItemsToSend) {
+    if (skipClear) {
       syncLocalCartToBackend();
     } else {
       const clearApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + protectedUrl['clearCartItems'];

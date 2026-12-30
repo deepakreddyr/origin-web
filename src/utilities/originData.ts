@@ -1,3 +1,4 @@
+import { featureFlags } from './featureFlags';
 // Static site content (menu, footer, homepage sections, recipes…). Pages read it directly in
 // getServerSideProps; /api/originApi serves the same object for anything that fetches it.
 import {
@@ -73,7 +74,7 @@ export const originData: OriginData = {
       { text: 'Home', href: '' },
       // { text: 'About Us', href: 'about' },
       { text: 'Shop All', href: 'shop' },
-      { text: 'Creators', href: 'creators' }
+      ...(featureFlags.creators ? [{ text: 'Creators', href: 'creators' }] : [])
       // { text: 'Contact', href: 'contact' }
     ],
     footerLinksSecondary: [

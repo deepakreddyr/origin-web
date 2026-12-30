@@ -35,9 +35,13 @@ const num = (value: unknown): number => {
 
 export const isBasketUom = (uom: any): boolean => !!uom && !!uom.basket && typeof uom.basket.capacity === 'number';
 
+/**
+ * A product is treated as a basket only when a variant carries basket data. `type: 'basket'` alone is
+ * not enough: without the fillables the sheet would be a dead end (e.g. a backend that is not on the
+ * basket release yet), so such products fall back to the normal add-to-cart flow.
+ */
 export const isBasketProduct = (product: any): boolean => {
   if (!product) return false;
-  if (product.type === 'basket') return true;
   const uoms = product.multiple_uoms || product.uoms || product.uom || [];
   return Array.isArray(uoms) && uoms.some(isBasketUom);
 };

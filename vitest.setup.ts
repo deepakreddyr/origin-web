@@ -4,5 +4,6 @@ import { cleanup } from '@testing-library/react';
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
+  // node-environment test files (e.g. middleware) have no localStorage
+  if (typeof localStorage !== 'undefined') localStorage.clear();
 });

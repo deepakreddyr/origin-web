@@ -1,4 +1,5 @@
 'use client';
+import { featureFlags } from '@/utilities/featureFlags';
 
 import {
   Box,
@@ -102,14 +103,18 @@ const AccountSettings = () => {
         dispatch(setTabType(TabTypeConstant.SETTING));
       }
     },
-    {
-      title: 'Origin Creators',
-      desc: 'Your creator links, collaborations & earnings',
-      onClick: () => {
-        dispatch(setLoginDetails({ isSidebarOpen: false }));
-        router.push('/creators/dashboard');
-      }
-    },
+    ...(featureFlags.creators
+      ? [
+          {
+            title: 'Origin Creators',
+            desc: 'Your creator links, collaborations & earnings',
+            onClick: () => {
+              dispatch(setLoginDetails({ isSidebarOpen: false }));
+              router.push('/creators/dashboard');
+            }
+          }
+        ]
+      : []),
     {
       title: 'Help',
       desc: 'FAQs & Support',

@@ -28,10 +28,12 @@ const CAP = 2000;
 const qtyOf = (items: any[], id: number) => items.find((i) => i.id === id).cart_qty;
 
 describe('basket detection', () => {
-  it('detects by product type or by uom.basket (cart payload has no type)', () => {
+  it('detects by uom.basket (cart payload has no type)', () => {
     expect(isBasketProduct(basketProduct())).toBe(true);
     const { type, ...noType } = basketProduct();
     expect(isBasketProduct(noType)).toBe(true);
+    // type alone (backend without basket data) is not a basket: avoids a dead-end sheet
+    expect(isBasketProduct({ ...normalMultiUomProduct(), type: 'basket' })).toBe(false);
     expect(isBasketProduct({ uom: [basketUom()] })).toBe(true);
     expect(isBasketProduct(normalMultiUomProduct())).toBe(false);
     expect(isBasketProduct(null)).toBe(false);

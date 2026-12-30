@@ -177,7 +177,15 @@ const jsonHeaders = () => ({
 /**
  * First validation or error message from a failed request, for showing next to the form.
  */
+// Thrown when the backend accepted the profile update but has no creator programme (not deployed yet)
+export class CreatorProgrammeUnavailableError extends Error {
+  constructor() {
+    super("Creator applications aren't open yet. Please try again later.");
+  }
+}
+
 export async function apiErrorMessage(error: any, fallback = 'Something went wrong. Please try again.') {
+  if (error instanceof CreatorProgrammeUnavailableError) return error.message;
   try {
     const body = await error?.response?.json();
     const firstFieldError = body?.errors && (Object.values(body.errors)[0] as string[] | undefined)?.[0];
@@ -219,7 +227,11 @@ export async function saveCreatorProfile({
     headers: jsonHeaders(),
     body: JSON.stringify({ name: full_name, email, creator })
   });
-  return toCreatorProfile(response.data) as CreatorProfile;
+  const profile = toCreatorProfile(response?.data);
+  // A backend without the creator programme ignores `creator` and returns no creator profile;
+  // don't report that as a successful application.
+  if (!profile) throw new CreatorProgrammeUnavailableError();
+  return profile;
 }
 
 export async function createCreatorLink(input: { label: string } & LinkTarget): Promise<CreatorLink> {
