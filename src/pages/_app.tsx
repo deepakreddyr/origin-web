@@ -8,7 +8,7 @@ import { useAtom } from 'jotai';
 import { isGMapLoadedAtom } from '@/context/global';
 import { Provider } from 'react-redux';
 import { wrapper } from '@/store/store';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import GlobalLaunchListener from '@/components/GlobalLaunchListener';
@@ -122,11 +122,26 @@ const handleInvoiceDeepLink = (router: any) => {
   }
 };
 
+// --- Viewport ---
+const DEFAULT_VIEWPORT = 'width=device-width, initial-scale=1';
+// iOS Safari zooms into any focused field whose text is under 16px (address search, phone number, ...).
+// maximum-scale=1 stops that, and iOS still allows pinch-zoom with it, so it is applied on iOS only:
+// Android does not zoom on focus, and there the same setting would block pinch-zoom.
+const IOS_VIEWPORT = `${DEFAULT_VIEWPORT}, maximum-scale=1`;
+
+const isIOSDevice = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 // --- Main App ---
 export default function App({ Component, pageProps, ...rest }: AppProps) {
   const { store } = wrapper.useWrappedStore(rest);
   const [isGMapLoaded, setIsGMapLoaded] = useAtom(isGMapLoadedAtom);
   const router = useRouter();
+  const [viewport, setViewport] = useState(DEFAULT_VIEWPORT);
+
+  useEffect(() => {
+    if (isIOSDevice()) setViewport(IOS_VIEWPORT);
+  }, []);
 
   useEffect(() => {
     // Clear cache if app version changed
@@ -209,7 +224,7 @@ export default function App({ Component, pageProps, ...rest }: AppProps) {
       <LocalizationProvider dateAdapter={AdapterLuxon}>
         <Head>
           {/* Viewport in _app.tsx as a consistent baseline */}
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="viewport" content={viewport} />
           <meta name="facebook-domain-verification" content="q77s4fiszg62fum8j7jzvzfspb43r2" />
         </Head>
 
