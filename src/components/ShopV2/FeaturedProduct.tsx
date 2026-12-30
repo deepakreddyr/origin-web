@@ -14,6 +14,9 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { UOMPopup, NotifyToast, MaxQuantityToast, Product, UOM } from '../shared/UOMPopup';
 import WaitlistButton from '../shared/WaitlistButton';
+import BasketSheet from '../shared/BasketSheet/BasketSheet';
+import BasketViewButton from '../shared/BasketSheet/BasketViewButton';
+import { isBasketProduct } from '@/utilities/basket';
 import itemRipenessSvg from '/public/assets/svg/itemRipeness.svg';
 
 interface FeaturedItemType {
@@ -151,6 +154,7 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [showMaxQuantityToast, setShowMaxQuantityToast] = useState(false);
   const [toastMaxQuantity, setToastMaxQuantity] = useState<number | null>(null);
+  const [isBasketSheetOpen, setIsBasketSheetOpen] = useState(false);
 
   const item = featuredItem?.item;
   const info = featuredItem?.info;
@@ -201,6 +205,7 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
   const hasMultipleUOMs = item.multiple_uoms?.length > 1;
   const hasRipenessOptions = item.multiple_uoms?.some((uom) => uom.ripeness_types && uom.ripeness_types.length > 0);
   const requiresSelection = hasMultipleUOMs || hasRipenessOptions;
+  const isBasketItem = isBasketProduct(item);
 
   const totalOptionsCount = item.multiple_uoms?.reduce((acc, uom) => {
     return acc + (uom.ripeness_types?.length || 1);
@@ -289,6 +294,8 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
                   <NotificationsIcon sx={{ fontSize: isMobile ? '4vw' : '1.2vw' }} />
                 )}
               </button>
+            ) : isBasketItem ? (
+              <BasketViewButton variant="cta" onClick={() => setIsBasketSheetOpen(true)} />
             ) : requiresSelection ? (
               <button
                 onClick={() => setIsPopupOpen(true)}
@@ -323,7 +330,15 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
         onClose={() => setShowMaxQuantityToast(false)}
         itemName={item.name}
       />
-      {requiresSelection && (
+      {isBasketItem && (
+        <BasketSheet
+          isOpen={isBasketSheetOpen}
+          onClose={() => setIsBasketSheetOpen(false)}
+          product={item}
+          variantId={defaultUom?.variant_id}
+        />
+      )}
+      {requiresSelection && !isBasketItem && (
         <UOMPopup
           product={item}
           isOpen={isPopupOpen}

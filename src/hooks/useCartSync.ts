@@ -104,10 +104,25 @@ export const useCartSync = () => {
       }
     };
 
-    // Clear cart first before syncing to ensure consistency
     isSyncingInProgress = true;
-    const clearApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + protectedUrl['clearCartItems'];
-    getDataFromApi(clearApiUrl, syncLocalCartToBackend, syncLocalCartToBackend, additionalHeaders);
+
+    // The add API already replaces the whole cart for this delivery type, and it validates baskets
+    // before deleting anything. Clearing first would wipe the cart if a stale basket is rejected,
+    // so only clear when there is nothing to send.
+    const lsKey = isMangoPage ? 'mango_cart_items' : 'cart_items';
+    let hasItemsToSend = false;
+    try {
+      hasItemsToSend = prepareCartItemsToApi(JSON.parse(localStorage.getItem(lsKey) || '[]')).items.length > 0;
+    } catch (e) {
+      hasItemsToSend = false;
+    }
+
+    if (hasItemsToSend) {
+      syncLocalCartToBackend();
+    } else {
+      const clearApiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + protectedUrl['clearCartItems'];
+      getDataFromApi(clearApiUrl, syncLocalCartToBackend, syncLocalCartToBackend, additionalHeaders);
+    }
   };
 
   return { sendItemsToApi, fetchCartItemsFromApi };

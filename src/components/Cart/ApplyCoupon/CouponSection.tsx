@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { isBasketUom, toBasketPayload } from '@/utilities/basket';
 import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import { protectedUrl } from '@/url';
 import { getAddressAndStoreId } from '@/utilities/utils';
@@ -149,7 +150,8 @@ const CouponSection = (props: any) => {
             .filter((uom: any) => !uom.is_not_discounted)
             .map((uom: any) => ({
               variant_id: uom.variant_id,
-              qty: uom.cart_quantity
+              qty: uom.cart_quantity,
+              ...(isBasketUom(uom) && { basket_items: toBasketPayload(uom.basket.basket_items) })
             }))
         }))
         .filter((item: any) => item.uom.length > 0)

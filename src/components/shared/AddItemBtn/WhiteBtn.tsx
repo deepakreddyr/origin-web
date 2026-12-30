@@ -5,7 +5,17 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 
 const WhiteBtn = (props: any) => {
-  const { isItemPresent, handleDecrease, quantity, handleIncrease, handleAddItem, isMangoPage, hasRipeness } = props;
+  const {
+    isItemPresent,
+    handleDecrease,
+    quantity,
+    handleIncrease,
+    handleAddItem,
+    isMangoPage,
+    hasRipeness,
+    increaseLabel,
+    decreaseLabel
+  } = props;
   const [dir, setDir] = useState<1 | -1>(1);
 
   const onIncrease = (e: any) => {
@@ -34,6 +44,8 @@ const WhiteBtn = (props: any) => {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.15 }}
           whileTap={{ scale: 0.82 }}
+          type="button"
+          aria-label={decreaseLabel}
           className={`${
             isMangoPage ? 'h-[1.6vw] w-[1.6vw] mob:h-[6vw] mob:w-[6vw]' : 'h-[1.8vw] w-[1.8vw] mob:h-[6vw] mob:w-[6vw]'
           } flex-shrink-0 rounded-full bg-primary text-black font-semibold flex items-center justify-center mr-[.4vw] mob:mr-[2vw]`}
@@ -107,6 +119,8 @@ const WhiteBtn = (props: any) => {
       {((!hasRipeness && !props.hasOptions) || isItemPresent) && (
         <motion.button
           whileTap={{ scale: 0.82 }}
+          type="button"
+          aria-label={increaseLabel}
           className={`flex-shrink-0 flex items-center justify-center rounded-full bg-primary text-black font-semibold ${
             isItemPresent
               ? `${isMangoPage ? 'h-[1.6vw] w-[1.6vw] mob:h-[6vw] mob:w-[6vw]' : 'h-[1.8vw] w-[1.8vw] mob:h-[6vw] mob:w-[6vw]'} ml-[.4vw] mob:ml-[2vw]`

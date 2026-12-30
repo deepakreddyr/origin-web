@@ -1,5 +1,6 @@
 import { couponDetailsInitialState } from '@/constants';
 import { updateCartItemsToLs, calculateCouponDiscount } from '@/utilities/utils';
+import { BasketData, BasketItem, basketUnitPrice, isBasketUom, toBasketPayload } from '@/utilities/basket';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 // --- INTERFACES ---
@@ -25,6 +26,8 @@ interface CartUOM {
   is_visible: boolean;
   ripeness_types: any;
   cart_ripeness?: CartRipeness[] | null | undefined; // Array of ripeness objects
+  basket?: BasketData | null; // Present only for basket (gift hamper) variants; holds the picked children
+  gift_text?: string | null;
 }
 
 interface CartProduct {
@@ -45,6 +48,8 @@ interface CartProduct {
   isFreeItem?: boolean; // Flag for free items
   free?: boolean; // Additional flag for free items
   isFree?: boolean; // Third flag as requested by user
+  type?: string;
+  gift_text?: string | null; // Cart API returns the basket gift message at item level
 }
 
 interface CartState {
@@ -116,8 +121,16 @@ const updateCartTotals = (state: CartState) => {
         });
         // CRITICAL: Ensure UOM cart_quantity matches the sum of ripeness quantities
         uom.cart_quantity = totalUOMQuantity;
+      } else if (uom.cart_quantity > 0 && isBasketUom(uom)) {
+        // CASE 2: Basket — one basket = its own price + picked children (no market price for baskets)
+        if (!isProductFree) {
+          const unitPrice = basketUnitPrice(uom);
+          state.totalPrice += unitPrice * uom.cart_quantity;
+          state.totalOriginalPrice += unitPrice * uom.cart_quantity;
+        }
+        state.totalQuantity += 1;
       } else if (uom.cart_quantity > 0) {
-        // CASE 2: Legacy/simple cart item (no ripeness split)
+        // CASE 3: Legacy/simple cart item (no ripeness split)
         if (!isProductFree) {
           state.totalPrice += uom.price * uom.cart_quantity;
           const original = uom.market_price && uom.market_price > 0 ? uom.market_price : uom.price;
@@ -158,6 +171,11 @@ const isProceedBtnEnabled = (state: CartState): boolean => {
 
       // Check max quantity for total cart_quantity
       if (uom.cart_quantity > uom.maximum_quantity) return false;
+
+      // A basket must contain at least one item, otherwise the order API rejects it
+      if (isBasketUom(uom) && uom.cart_quantity > 0 && toBasketPayload(uom.basket!.basket_items).length === 0) {
+        return false;
+      }
     }
   }
   return true;
@@ -360,7 +378,8 @@ export const cartSlice = createSlice({
           item.isFreeItem ||
           item.free ||
           item.isFree ||
-          (item.multiple_uoms && item.multiple_uoms.some((u) => Number(u.price) === 0));
+          // A ₹0 basket is not free: its children are charged
+          (item.multiple_uoms && item.multiple_uoms.some((u) => !isBasketUom(u) && Number(u.price) === 0));
 
         return {
           ...item,
@@ -369,7 +388,8 @@ export const cartSlice = createSlice({
           isFree: isActuallyFree,
           multiple_uoms: item.multiple_uoms.map((uom) => ({
             ...uom,
-            price: isActuallyFree ? 0 : uom.price // Ensure price is 0 if marked free
+            price: isActuallyFree ? 0 : uom.price, // Ensure price is 0 if marked free
+            ...(isBasketUom(uom) && { gift_text: uom.gift_text ?? item.gift_text ?? null })
           }))
         };
       });
@@ -489,6 +509,79 @@ export const cartSlice = createSlice({
           state.items.push(newProduct);
         }
       }
+
+      saveCart(state);
+    },
+
+    // Add, edit or remove (qty 0) a basket line. The sheet edits a local draft and commits it here on CONFIRM.
+    upsertBasket: (
+      state,
+      action: PayloadAction<{
+        product: any;
+        variantId: number;
+        qty: number;
+        basketItems: BasketItem[];
+        giftText: string | null;
+      }>
+    ) => {
+      const { product, variantId, qty, basketItems, giftText } = action.payload;
+      const productId = product.id || product.product_id;
+      const pickedItems = basketItems.filter((item) => Number(item.cart_qty) > 0);
+
+      const sourceUom = (product.multiple_uoms || product.uoms || product.uom || []).find(
+        (u: any) => String(u.variant_id || u.varientId) === String(variantId)
+      );
+      let existingProduct = state.items.find((p) => String(p.id) === String(productId));
+      let existingUom = existingProduct?.multiple_uoms.find((u) => String(u.variant_id) === String(variantId));
+
+      if (!existingUom) {
+        if (qty <= 0 || !sourceUom) return;
+        existingUom = {
+          variant_id: Number(variantId),
+          cart_quantity: 0,
+          price: sourceUom.price,
+          market_price: sourceUom.market_price,
+          maximum_quantity: sourceUom.maximum_quantity,
+          minimum_quantity: sourceUom.minimum_quantity,
+          stepper_quantity: 1,
+          unit: sourceUom.unit,
+          uom_id: sourceUom.uom_id,
+          conversion_text: sourceUom.conversion_text,
+          is_available: sourceUom.is_available,
+          is_default: sourceUom.is_default,
+          is_visible: sourceUom.is_visible,
+          ripeness_types: null,
+          cart_ripeness: undefined
+        };
+        if (!existingProduct) {
+          existingProduct = {
+            id: productId,
+            item_code: product.item_code,
+            name: product.name || product.item_name,
+            image: product.image,
+            website_image: product.website_image,
+            bg_color: product.bg_color,
+            is_available: product.is_available,
+            is_greyed: product.is_greyed,
+            is_orderable: product.is_orderable,
+            navigation: product.navigation,
+            tag_url: product.tag_url,
+            type: 'basket',
+            multiple_uoms: []
+          };
+          state.items.push(existingProduct);
+        }
+        existingProduct.multiple_uoms.push(existingUom);
+      }
+
+      existingUom.cart_quantity = Math.max(0, qty);
+      existingUom.cart_ripeness = undefined; // baskets never carry ripeness
+      existingUom.basket = {
+        capacity: sourceUom?.basket?.capacity ?? existingUom.basket?.capacity ?? 0,
+        basket_items: pickedItems
+      };
+      existingUom.gift_text = giftText;
+      existingProduct!.gift_text = giftText;
 
       saveCart(state);
     },
@@ -864,6 +957,7 @@ export const cartSlice = createSlice({
 
 export const {
   addItemToCart,
+  upsertBasket,
   increaseQuantity,
   decreaseQuantity,
   clearCart,

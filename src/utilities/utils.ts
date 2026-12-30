@@ -1,5 +1,6 @@
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
 import { Product } from './shop/types';
+import { isBasketUom, sanitizeGiftText, toBasketPayload } from './basket';
 
 export const getAddressAndStoreId = () => {
   if (typeof window === 'undefined') return null;
@@ -70,7 +71,7 @@ export const prepareCartItemsToApi = (cartItems: any, includeFreeItems: boolean 
     }
 
     // 2. Initialize the structure for this product
-    const productEntry = {
+    const productEntry: { item_code: string; uom: any[]; gift_text?: string | null } = {
       item_code: product.item_code,
       uom: [] as any[]
     };
@@ -79,6 +80,20 @@ export const prepareCartItemsToApi = (cartItems: any, includeFreeItems: boolean 
     product.multiple_uoms.forEach((uom: any) => {
       // We only care about UOMs that have been added to the cart (cart_quantity > 0)
       if (uom.variant_id && uom.cart_quantity > 0) {
+        if (isBasketUom(uom)) {
+          // Basket: the server replaces the whole cart, so the picked children must travel on every sync.
+          // ripeness_type is always sent because the backend reads it unconditionally.
+          productEntry.uom.push({
+            id: uom.variant_id,
+            qty: Number(uom.cart_quantity),
+            ripeness_type: null,
+            basket_items: toBasketPayload(uom.basket.basket_items)
+          });
+          const giftText = sanitizeGiftText(uom.gift_text ?? product.gift_text);
+          if (giftText) productEntry.gift_text = giftText;
+          return;
+        }
+
         // --- NEW LOGIC FOR RIPENESS EXPLOSION ---
         if (Array.isArray(uom.cart_ripeness) && uom.cart_ripeness.length > 0) {
           // A. Item with Ripeness: Explode into separate UOM entries

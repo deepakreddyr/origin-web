@@ -2,6 +2,8 @@ import React, { useEffect, useState, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useDispatch, useSelector } from 'react-redux';
 import { getAddressAndStoreId, prepareCartItemsToApi } from '@/utilities/utils';
+import { isBasketProduct } from '@/utilities/basket';
+import { receiverDetailsAtom, receiverOrderFields } from '../ReceiverDetails/ReceiverDetails';
 import { mainApiUrl, protectedUrl } from '@/url';
 import { useSendDataToApi } from '@/utilities/hooks/useSendDataToApi';
 import { useAtom } from 'jotai';
@@ -22,6 +24,7 @@ import { AnalyticsEvents } from '@/utilities/analyticsEvents';
 const Payment = (props: any) => {
   const { isSelectionMode, autoSubmit } = props;
   const [profile, setProfileAtom] = useAtom(profileAtom);
+  const [receiverDetails] = useAtom(receiverDetailsAtom);
   const [paymentFLowScreen, setPaymentFlowScreen] = useState(TabTypeConstant.MAKE_PAYMENT);
   const placeOrderDetails = useSelector((state: any) => state.placeOrderDetails);
   const {
@@ -354,7 +357,8 @@ const Payment = (props: any) => {
             payment_method: orderType.name === 'Pay On delivery' ? 'cash' : 'razorpay',
             coupon_id: cart.couponDetails?.id ? cart.couponDetails?.id : null,
             sub_payment_method: orderType.sub_payment_method,
-            uuid: uuidv4()
+            uuid: uuidv4(),
+            ...(cart.items.some(isBasketProduct) && receiverOrderFields(receiverDetails))
           };
       additionalHeaders = {
         ...(addressFromLs && { 'store-id': addressFromLs.store_id }),

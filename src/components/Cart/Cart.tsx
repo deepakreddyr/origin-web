@@ -21,6 +21,8 @@ import { useCartSync } from '@/hooks/useCartSync';
 import CouponFlowWrapper from './ApplyCoupon/CouponFlowWrapper';
 import BillDetailsWrapper from './billDetails/BillDetailsWrapper';
 import Payment from './Payment/Payment';
+import ReceiverDetails from './ReceiverDetails/ReceiverDetails';
+import { isBasketProduct } from '@/utilities/basket';
 import FreeItemSection from './FreeItemSection/FreeItemSection';
 import { updateTimeSlotId, setCheckoutDetails } from '@/store/slice/placeOrderDetails';
 import { addressAtom } from '@/features/Address/context/atoms';
@@ -424,6 +426,7 @@ const Cart = () => {
       {orderRestrictionData && <RestrictOrderInfo orderRestrictionData={orderRestrictionData} />}
       {!isAnySubscription && <CouponSection setShowCouponList={setShowCouponList} onShowToast={handleShowToast} />}
       {!isAnySubscription && <FreeItemSection onShowToast={handleShowToast} />}
+      {!isAnySubscription && loginDetails.user && cart.items.some(isBasketProduct) && <ReceiverDetails />}
       <ReviewList onShowMaxQuantityToast={handleMaxQuantityExceededGlobal} />
       {!isAnySubscription && <DeliveryInstruction />}
       {showAddressModal && (

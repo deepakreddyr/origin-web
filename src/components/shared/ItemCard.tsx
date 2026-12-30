@@ -28,6 +28,9 @@ import WaitlistButton from './WaitlistButton';
 
 import { UOMPopup, MaxQuantityToast, Product, UOM, NotifyToast } from './UOMPopup';
 import ItemCardMedia from './ItemCardMedia';
+import BasketSheet from './BasketSheet/BasketSheet';
+import BasketViewButton from './BasketSheet/BasketViewButton';
+import { isBasketProduct } from '@/utilities/basket';
 
 // Remove local interfaces as they are now imported
 
@@ -49,6 +52,7 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
   const [selectedRipeness, setSelectedRipeness] = useState<string | null>(initialRipeness);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [quantityDir, setQuantityDir] = useState<1 | -1>(1);
+  const [isBasketSheetOpen, setIsBasketSheetOpen] = useState(false);
 
   const [showMaxQuantityToast, setShowMaxQuantityToast] = useState(false);
   const [toastMaxQuantity, setToastMaxQuantity] = useState<number | null>(null);
@@ -99,7 +103,7 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
   if (!defaultUOM) return null;
 
   // Check if this is a basket item
-  const isBasketItem = defaultUOM.basket && typeof defaultUOM.basket.capacity === 'number';
+  const isBasketItem = isBasketProduct(itemDetails);
 
   const availableUOMs = itemDetails?.multiple_uoms?.filter((uom: any) => uom?.is_available) || [];
 
@@ -126,10 +130,11 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
     router.push(`/${slug}/${itemDetails.id}`);
   };
 
-  // Handle basket view button click
+  // Handle basket view button click: baskets are filled in the basket sheet, not added directly
   const handleBasketViewClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    handleNavigation();
+    e.preventDefault();
+    setIsBasketSheetOpen(true);
   };
 
   // Calculate total quantity across all UOMs/ripeness
@@ -245,13 +250,7 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
                   )}
                 </button>
               ) : isBasketItem ? (
-                <button
-                  type="button"
-                  onClick={handleBasketViewClick}
-                  className="bg-primary flex items-center justify-center h-[2.5vw] mob:h-[8.5vw] rounded-full px-[1.5vw] mob:px-[3vw] py-[.4vw] font-[SofiaPro] text-[.97vw] font-bold mob:text-[3.6vw] text-black hover:bg-yellow-400 transition-colors shadow-sm"
-                >
-                  VIEW
-                </button>
+                <BasketViewButton onClick={handleBasketViewClick} />
               ) : requiresSelection ? (
                 <div className="w-full flex justify-center">
                   <WhiteBtn
@@ -298,7 +297,16 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
           </div>
         </div>
 
-        {requiresSelection && (
+        {isBasketItem && (
+          <BasketSheet
+            isOpen={isBasketSheetOpen}
+            onClose={() => setIsBasketSheetOpen(false)}
+            product={itemDetails}
+            variantId={selectedUOM?.variant_id}
+          />
+        )}
+
+        {requiresSelection && !isBasketItem && (
           <UOMPopup
             product={itemDetails}
             isOpen={isPopupOpen}

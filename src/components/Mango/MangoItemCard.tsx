@@ -3,6 +3,8 @@ import { useMediaQuery } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 import AddItemBtn from '../shared/AddItemBtn/AddItemBtn';
 import WhiteBtn from '../shared/AddItemBtn/WhiteBtn';
+import BasketViewButton from '../shared/BasketSheet/BasketViewButton';
+import { isBasketProduct } from '@/utilities/basket';
 import { useCartStore } from '@/hooks/useCartStore';
 import { useRouter } from 'next/router';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -82,7 +84,7 @@ const MangoItemCard = ({ itemDetails }: MangoItemCardProps) => {
 
   if (!defaultUOM) return null;
 
-  const isBasketItem = defaultUOM.basket && typeof defaultUOM.basket.capacity === 'number';
+  const isBasketItem = isBasketProduct(itemDetails);
   const availableUOMs = itemDetails?.multiple_uoms?.filter((uom: any) => uom?.is_available) || [];
   const hasMultipleUOMs = availableUOMs.length > 1;
   const hasRipenessOptions = availableUOMs.some((uom) => uom.ripeness_types && uom.ripeness_types.length > 0);
@@ -98,9 +100,11 @@ const MangoItemCard = ({ itemDetails }: MangoItemCardProps) => {
     router.push(`/mango/products/${slug}?id=${itemDetails.id}`);
   };
 
+  // Baskets belong to the instant cart, so open the basket sheet on the regular product page
   const handleBasketViewClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    handleNavigation();
+    const slug = encodeURIComponent(itemDetails.name.replace(/ /g, '-').toLowerCase());
+    router.push(`/${slug}/${itemDetails.id}?openBasket=true`);
   };
 
   const normalizedProductId = itemDetails.id || (itemDetails as any).product_id;
@@ -255,13 +259,7 @@ const MangoItemCard = ({ itemDetails }: MangoItemCardProps) => {
                   )}
                 </button>
               ) : isBasketItem ? (
-                <button
-                  type="button"
-                  onClick={handleBasketViewClick}
-                  className="bg-primary flex items-center justify-center h-10 rounded-full px-6 font-[SofiaPro] text-[13px] font-bold text-black hover:bg-yellow-400 transition-colors shadow-sm"
-                >
-                  VIEW
-                </button>
+                <BasketViewButton onClick={handleBasketViewClick} />
               ) : requiresSelection ? (
                 <div className="w-full flex justify-center">
                   <WhiteBtn

@@ -33,6 +33,9 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { setLoginDetails } from '@/store/slice/loginSlice';
 import { TabTypeConstant } from '../Login/constants/tabTypeContent';
 import { CardMedia, CardVideo, getCardMediaList } from '@/components/shared/ItemCardMedia';
+import BasketSheet from '@/components/shared/BasketSheet/BasketSheet';
+import BasketViewButton from '@/components/shared/BasketSheet/BasketViewButton';
+import { isBasketProduct, isBasketUom } from '@/utilities/basket';
 
 // Type definitions
 interface UOM {
@@ -685,6 +688,22 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
     productDetails?.item?.multiple_uoms?.find((uom: UOM) => uom?.is_default === true) ||
     productDetails?.item?.multiple_uoms?.[0];
 
+  // Baskets are filled in the basket sheet instead of the add-to-cart stepper
+  const isBasketItem = isBasketProduct(productDetails?.item);
+  const [isBasketSheetOpen, setIsBasketSheetOpen] = useState(false);
+  const basketInCart = useSelector((state: any) =>
+    state.cart.items.some(
+      (item: any) =>
+        String(item.id) === String(productDetails?.item?.id) &&
+        item.multiple_uoms?.some((u: any) => isBasketUom(u) && u.cart_quantity > 0)
+    )
+  );
+
+  // Deep link from the cart: /<slug>/<id>?openBasket=true
+  useEffect(() => {
+    if (isBasketItem && query.openBasket === 'true') setIsBasketSheetOpen(true);
+  }, [isBasketItem, query.openBasket]);
+
   // CHECK FOR RIPENESS FEATURE: Check if the array exists and has content
   const hasRipenessFeature = !!(defaultUOM?.ripeness_types && defaultUOM.ripeness_types.length > 0);
 
@@ -937,6 +956,12 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
                             <NotificationsIcon sx={{ fontSize: '1.2rem' }} />
                           )}
                         </button>
+                      ) : isBasketItem ? (
+                        <BasketViewButton
+                          variant="cta"
+                          label={basketInCart ? 'Edit basket' : 'Fill your basket'}
+                          onClick={() => setIsBasketSheetOpen(true)}
+                        />
                       ) : (
                         <AddItemBtn
                           product={productDetails?.item}
@@ -1042,6 +1067,12 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
                               <NotificationsIcon sx={{ fontSize: '1.2rem' }} />
                             )}
                           </button>
+                        ) : isBasketItem ? (
+                          <BasketViewButton
+                            variant="cta"
+                            label={basketInCart ? 'Edit basket' : 'Fill your basket'}
+                            onClick={() => setIsBasketSheetOpen(true)}
+                          />
                         ) : (
                           <AddItemBtn
                             product={productDetails?.item}
@@ -1129,6 +1160,15 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
           }
         `}</style>
       </div>
+
+      {isBasketItem && (
+        <BasketSheet
+          isOpen={isBasketSheetOpen}
+          onClose={() => setIsBasketSheetOpen(false)}
+          product={productDetails.item}
+          variantId={defaultUOM?.variant_id}
+        />
+      )}
     </>
   );
 };

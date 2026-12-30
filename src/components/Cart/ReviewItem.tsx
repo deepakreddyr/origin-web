@@ -11,6 +11,8 @@ import { cleanImageUrl } from '@/utilities/utils';
 import RemoveIcon from '@mui/icons-material/Remove';
 import AddIcon from '@mui/icons-material/Add';
 import { useCartSync } from '@/hooks/useCartSync';
+import BasketSheet from '../shared/BasketSheet/BasketSheet';
+import { basketUnitPrice, isBasketUom } from '@/utilities/basket';
 // --- NEW IMPORTS for Ripeness Icons ---
 import ripeSvg from '/public/assets/svg/ripe.svg';
 import semiRipeSvg from '/public/assets/svg/semiripe.svg';
@@ -106,6 +108,9 @@ const ReviewItem = (props: {
   const dispatch = useDispatch();
   const loginDetails = useSelector((state: any) => state.loginDetails);
   const { sendItemsToApi } = useCartSync();
+  const [isBasketSheetOpen, setIsBasketSheetOpen] = useState(false);
+  const isBasket = !isSubscription && isBasketUom(uom);
+  const hasGiftText = isBasket && !!(uom.gift_text || product.gift_text);
   // --- REMOVED TOAST STATE ---
   // const [showMaxQuantityToast, setShowMaxQuantityToast] = useState(false);
   // const [toastMaxQuantity, setToastMaxQuantity] = useState<number | null>(null);
@@ -187,6 +192,12 @@ const ReviewItem = (props: {
                   : cleanImageUrl(product.image) || '/logo.svg'
               }
               alt="product image"
+              onError={(e) => {
+                // Broken image URLs (e.g. basket images) fall back to the shop placeholder once
+                const img = e.currentTarget;
+                if (!img.src.endsWith('/assets/images/shop/sampleimg2.png'))
+                  img.src = '/assets/images/shop/sampleimg2.png';
+              }}
               style={{ width: '100%', height: '100%', objectFit: isMangoPage ? 'cover' : 'contain' }}
             />
           </figure>
@@ -203,7 +214,27 @@ const ReviewItem = (props: {
 
               {/* Unit Display */}
               <span>{uom.unit}</span>
+
+              {isBasket && (
+                <button
+                  type="button"
+                  onClick={() => setIsBasketSheetOpen(true)}
+                  className="ml-[.6vw] mob:ml-[3vw] underline normal-case text-black/60 hover:text-black"
+                >
+                  View Items
+                </button>
+              )}
             </div>
+
+            {hasGiftText && (
+              <div className="flex items-center gap-[.3vw] mob:gap-[1vw] text-black/60 text-[.78vw] mob:text-[2.8vw] font-[sofiaPro]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="2" />
+                  <path d="M3 10h18M8 5v14" stroke="currentColor" strokeWidth="2" />
+                </svg>
+                <span>Gift Card Added</span>
+              </div>
+            )}
 
             {(isFreeItem || product.free || product.isFree) && (
               <div className="flex items-center gap-[.5vw] mob:gap-[2vw] mt-[.2vw] mob:mt-[.5vw]">
@@ -289,7 +320,8 @@ const ReviewItem = (props: {
                 />
               </div>
               <div className="review-cart-counter flex flex-col items-center w-[2vw] mob:w-[12vw]">
-                {uom.market_price !== null &&
+                {!isBasket &&
+                  uom.market_price !== null &&
                   uom.market_price !== undefined &&
                   uom.market_price !== 0 &&
                   uom.market_price > uom.price && (
@@ -298,7 +330,7 @@ const ReviewItem = (props: {
                     </span>
                   )}
                 <span className="font-[sofiaPro] text-[.83vw] mob:text-[3.3vw]">
-                  ₹{calculateItemTotalPrice(uom.price, itemQuantity)}
+                  ₹{calculateItemTotalPrice(isBasket ? basketUnitPrice(uom) : uom.price, itemQuantity)}
                 </span>
               </div>
             </div>
@@ -336,6 +368,15 @@ const ReviewItem = (props: {
             Maximum available <span className="font-semibold">{uom.maximum_quantity}</span>. Please change the Quantity.
           </p>
         </div>
+      )}
+
+      {isBasket && (
+        <BasketSheet
+          isOpen={isBasketSheetOpen}
+          onClose={() => setIsBasketSheetOpen(false)}
+          product={product}
+          variantId={uom.variant_id}
+        />
       )}
     </li>
   );

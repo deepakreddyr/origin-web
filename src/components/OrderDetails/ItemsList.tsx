@@ -36,6 +36,22 @@ const RipenessIndicator = ({ uom }: { uom: any }) => {
   );
 };
 
+const PLACEHOLDER_IMAGE = '/assets/images/shop/sampleimg2.png';
+
+// Item / combo / basket images can be missing or broken; fall back to the shop placeholder
+const SafeImage = ({ src, alt, className }: { src?: string | null; alt: string; className: string }) => {
+  const [failed, setFailed] = useState(false);
+  return (
+    <Image
+      src={!src || failed ? PLACEHOLDER_IMAGE : src}
+      alt={alt || ''}
+      fill
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
+};
+
 // Helper component to render the separator dot
 const SeparatorDot = () => (
   <span className="font-[SofiaPro] font-extrabold text-[.83vw] mob:text-[3vw] text-black-op-60 mx-[.15vw]">•</span>
@@ -49,6 +65,11 @@ const UomItem = ({ item, uom, refundedQty = 0 }: { item: any; uom: any; refunded
 
   const effectiveRefundedQty = Math.max(refundedQty, shortageQty);
 
+  // Baskets expand like combos; gift text is only stored for basket lines
+  const basketItems: any[] = Array.isArray(uom.basket_items) ? uom.basket_items : [];
+  const hasExpandableItems = (uom.combo_items && uom.combo_items.length > 0) || basketItems.length > 0;
+  const giftText: string | null = uom.gift_text || null;
+
   const isFullyUnavailable = effectiveRefundedQty >= cartQuantity;
   const isPartiallyUnavailable = effectiveRefundedQty > 0 && effectiveRefundedQty < cartQuantity;
 
@@ -59,10 +80,10 @@ const UomItem = ({ item, uom, refundedQty = 0 }: { item: any; uom: any; refunded
           className={`bg-[#F2EEE4] w-[4vw] mob:w-[15vw] mob:h-[14vw] h-[4vw] rounded-[.83vw] mob:rounded-[2vw] ${isFullyUnavailable ? 'opacity-50' : ''} flex items-center justify-center flex-shrink-0`}
         >
           <div className="w-[3vw] mob:w-[10.5vw] mob:h-[9vw] h-[2.7vw] relative rounded-[.83vw] ">
-            <Image src={item.image} alt={item.name} fill className="object-contain" />
+            <SafeImage src={item.image} alt={item.name} className="object-contain" />
           </div>
         </div>
-        <div className={`flex justify-between w-full items-center ${isFullyUnavailable ? 'opacity-50' : ''} `}>
+        <div className={`flex justify-between flex-1 min-w-0 items-center ${isFullyUnavailable ? 'opacity-50' : ''}`}>
           <div className="flex-1 min-w-0 pr-[1vw] mob:pr-[2vw]">
             <p className="font-[SofiaPro] text-[.97vw] mob:text-[3.6vw] font-semibold text-black truncate">
               {item.name}
@@ -91,18 +112,29 @@ const UomItem = ({ item, uom, refundedQty = 0 }: { item: any; uom: any; refunded
               </p>
             </div>
 
-            {/* Clickable Toggle for Combo Items */}
-            {uom.combo_items && uom.combo_items.length > 0 && (
+            {giftText && (
+              <p className="flex items-center gap-[.3vw] mob:gap-[1vw] font-[SofiaPro] text-[.78vw] mob:text-[2.8vw] text-black-op-60 pt-[.3vw] mob:pt-[1vw]">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="2" />
+                  <path d="M3 10h18M8 5v14" stroke="currentColor" strokeWidth="2" />
+                </svg>
+                Gift Card Added
+              </p>
+            )}
+
+            {/* Clickable Toggle for Combo / Basket Items */}
+            {hasExpandableItems && (
               <button
+                type="button"
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="flex items-center gap-[0.4vw] mob:gap-[1.5vw] mt-[0.6vw] mob:mt-[2vw] group transition-colors"
+                className="flex items-center gap-[0.3vw] mob:gap-[1vw] mt-[0.4vw] mob:mt-[1.5vw] group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
                 aria-expanded={isExpanded}
               >
-                <p className="font-[SofiaPro] text-[0.75vw] mob:text-[2.8vw] font-bold text-black-op-40 group-hover:text-black uppercase tracking-wider">
+                <span className="font-[SofiaPro] text-[.83vw] mob:text-[3vw] font-medium text-black-op-60 underline underline-offset-2 group-hover:text-black">
                   {isExpanded ? 'Hide Items' : 'View Items'}
-                </p>
+                </span>
                 <div
-                  className={`transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''} text-black-op-40 group-hover:text-black`}
+                  className={`transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''} text-black-op-60 group-hover:text-black`}
                 >
                   <svg
                     className="w-[0.8vw] h-[0.8vw] mob:w-[3vw] mob:h-[3vw]"
@@ -126,7 +158,8 @@ const UomItem = ({ item, uom, refundedQty = 0 }: { item: any; uom: any; refunded
                 <p className="font-[SofiaPro] text-[.97vw] mob:text-[3.6vw] font-semibold text-[#25874D]">Free Item</p>
               ) : (
                 <>
-                  {uom.market_price_sub_total && uom.market_price_sub_total > uom.subtotal && (
+                  {/* market_price_sub_total is 0 for baskets; a bare `0 &&` would render "0" */}
+                  {Number(uom.market_price_sub_total) > Number(uom.subtotal) && (
                     <p className="font-[SofiaPro] text-[.82vw] mob:text-[2.8vw] font-medium line-through text-black-op-60 ">
                       ₹{uom.market_price_sub_total}
                     </p>
@@ -154,7 +187,7 @@ const UomItem = ({ item, uom, refundedQty = 0 }: { item: any; uom: any; refunded
               {uom.combo_items.map((combo: any, idx: number) => (
                 <div key={idx} className="flex items-center gap-[.5vw] mob:gap-[2vw]">
                   <div className="w-[1.8vw] h-[1.8vw] mob:w-[7vw] mob:h-[7vw] relative rounded-[.4vw] mob:rounded-[1vw] overflow-hidden bg-[#F2EEE4] flex-shrink-0">
-                    <Image src={combo.image} alt={combo.item_name} fill className="object-contain p-[0.2vw]" />
+                    <SafeImage src={combo.image} alt={combo.item_name} className="object-contain p-[0.2vw]" />
                   </div>
                   <p className="font-[SofiaPro] text-[.8vw] mob:text-[3vw] font-medium text-black-op-70 leading-tight">
                     {combo.item_name} ({combo.uom}) x {combo.qty}
@@ -162,6 +195,34 @@ const UomItem = ({ item, uom, refundedQty = 0 }: { item: any; uom: any; refunded
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {basketItems.length > 0 && (
+          <div className="flex flex-col gap-[.6vw] mob:gap-[2.5vw] border-l-2 border-[#F2EEE4] ml-[2vw] mob:ml-[7.5vw] pl-[1vw] mob:pl-[3.5vw] mb-[0.5vw]">
+            <p className="font-[SofiaPro] text-[.7vw] mob:text-[2.6vw] font-semibold text-black-op-40 uppercase tracking-wide">
+              Each basket includes:
+            </p>
+            <div className="flex flex-col gap-[.5vw] mob:gap-[2vw]">
+              {basketItems.map((child: any) => (
+                <div key={child.id} className="flex items-center gap-[.5vw] mob:gap-[2vw]">
+                  <div className="w-[1.8vw] h-[1.8vw] mob:w-[7vw] mob:h-[7vw] relative rounded-[.4vw] mob:rounded-[1vw] overflow-hidden bg-[#F2EEE4] flex-shrink-0">
+                    <SafeImage src={child.image} alt={child.name} className="object-contain p-[0.2vw]" />
+                  </div>
+                  <p className="font-[SofiaPro] text-[.8vw] mob:text-[3vw] font-medium text-black-op-70 leading-tight">
+                    {child.name} ({child.uom}) x {child.cart_qty}
+                  </p>
+                </div>
+              ))}
+            </div>
+            {giftText && (
+              <div className="bg-[#F8F4E9] rounded-[.6vw] mob:rounded-[2vw] px-[.8vw] mob:px-[3vw] py-[.5vw] mob:py-[2vw]">
+                <p className="font-[SofiaPro] text-[.7vw] mob:text-[2.6vw] font-semibold text-black-op-40 uppercase tracking-wide">
+                  Gift message
+                </p>
+                <p className="font-[SofiaPro] text-[.8vw] mob:text-[3vw] text-black-op-70 break-words">{giftText}</p>
+              </div>
+            )}
           </div>
         )}
       </div>

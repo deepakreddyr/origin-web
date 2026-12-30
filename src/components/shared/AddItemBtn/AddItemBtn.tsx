@@ -8,7 +8,8 @@ import BlackAddCartBtm from './BlackAddCartBtm';
 import YellowAddCartBtm from './YellowAddCartBtm';
 import UomModalBtn from './UomModalBtn';
 import { protectedUrl } from '@/url';
-import { getAddressAndStoreId } from '@/utilities/utils';
+import { getAddressAndStoreId, prepareCartItemsToApi } from '@/utilities/utils';
+import { isBasketUom } from '@/utilities/basket';
 import { useSendDataToApi } from '@/utilities/hooks/useSendDataToApi';
 import { useGetDataFromApi } from '@/utilities/hooks/useGetDataFromApi';
 import * as gtag from '@/utilities/gtag';
@@ -106,15 +107,9 @@ const AddItemBtn: FC<any> = (props) => {
 
     if (loginDetails.isSidebarOpen && cartItemFromLs) {
       const cartItemsParsed = JSON.parse(cartItemFromLs);
-      const cartItemsToApi = {
-        items: cartItemsParsed.map((item: any) => ({
-          item_code: item.item_code,
-          uom: item.multiple_uoms.map((uom: any) => ({
-            id: uom.variant_id,
-            qty: uom.cart_quantity
-          }))
-        }))
-      };
+      // Same serializer as useCartSync so basket children, gift text and ripeness survive
+      // (the add API replaces the whole cart).
+      const cartItemsToApi = prepareCartItemsToApi(cartItemsParsed);
       if (cartItemsParsed?.length === 0) {
         handleClearCartFromBackend();
       } else {
@@ -134,6 +129,8 @@ const AddItemBtn: FC<any> = (props) => {
     e.preventDefault();
     e.stopPropagation();
     if (!selectedVariant) return;
+    // An empty basket can't be ordered; baskets are added through the basket sheet
+    if (isBasketUom(selectedVariant) && !cartUOM) return;
 
     const quantityToAdd = finalMinQuantity;
     const totalQuantityInCart = getVariantTotalQuantity();
