@@ -64,6 +64,8 @@ const PopularProduce = ({ categoryDetail }: categoryProp) => {
     return () => saveScrollPosition();
   }, [restoreScrollPosition, saveScrollPosition]);
 
+  if (!categoryDetail || !Array.isArray(categoryDetail.data) || categoryDetail.data.length === 0) return null;
+
   return (
     <div className="relative w-[92vw] md:w-[80vw] mx-auto py-0 md:py-9 transition-all duration-50 ease-in-out">
       <h2 className="font-[Recoleta] text-[2.5vw] mob:text-[7vw] pb-[2.1vw] font-semibold py-[1.1vw] mob:py-[4.1vw]">

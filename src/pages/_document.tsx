@@ -1,9 +1,13 @@
 import { Html, Head, Main, NextScript } from 'next/document';
+import { HAS_STORE_SCRIPT, HAS_STORE_STYLE } from '@/utilities/hooks/useServerSeed';
 
 export default function Document() {
   return (
     <Html lang="en">
       <Head>
+        {/* Visitors with a store must not see the default-store server data while the page loads */}
+        <style dangerouslySetInnerHTML={{ __html: HAS_STORE_STYLE }} />
+        <script dangerouslySetInnerHTML={{ __html: HAS_STORE_SCRIPT }} />
         {/* Favicon and Apple Touch Icons */}
         <link rel="shortcut icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

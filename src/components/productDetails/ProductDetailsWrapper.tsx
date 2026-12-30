@@ -34,6 +34,7 @@ import { setLoginDetails } from '@/store/slice/loginSlice';
 import { TabTypeConstant } from '../Login/constants/tabTypeContent';
 import { CardMedia, CardVideo, getCardMediaList } from '@/components/shared/ItemCardMedia';
 import BasketSheet from '@/components/shared/BasketSheet/BasketSheet';
+import { seededAttr, useIsomorphicLayoutEffect, useServerSeedAllowed } from '@/utilities/hooks/useServerSeed';
 import BasketViewButton from '@/components/shared/BasketSheet/BasketViewButton';
 import { isBasketProduct, isBasketUom } from '@/utilities/basket';
 
@@ -461,28 +462,38 @@ interface ProductDetailsWrapperProps {
 
 const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWrapperProps = {}) => {
   const mobile = useMediaQuery(768);
-  const [productDetails, setProductDetails] = useState<ProductDetails>(() => {
-    const defaults: ProductDetails = {
-      item: {
-        id: 0,
-        item_code: '',
-        name: '',
-        image: '',
-        tag_url: null,
-        bg_color: '',
-        navigation: { to: '' },
-        is_greyed: false,
-        is_available: true,
-        is_orderable: false,
-        multiple_uoms: []
-      },
-      info: { info: [] },
-      upsell_items: [],
-      combo_items: [],
-      isLoading: true
-    };
-    return initialProductDetails?.item ? { ...defaults, ...initialProductDetails, isLoading: false } : defaults;
+  const emptyProductDetails = (): ProductDetails => ({
+    item: {
+      id: 0,
+      item_code: '',
+      name: '',
+      image: '',
+      tag_url: null,
+      bg_color: '',
+      navigation: { to: '' },
+      is_greyed: false,
+      is_available: true,
+      is_orderable: false,
+      multiple_uoms: []
+    },
+    info: { info: [] },
+    upsell_items: [],
+    combo_items: [],
+    isLoading: true
   });
+  const [productDetails, setProductDetails] = useState<ProductDetails>(() =>
+    initialProductDetails?.item
+      ? { ...emptyProductDetails(), ...initialProductDetails, isLoading: false }
+      : emptyProductDetails()
+  );
+  // The server payload is the default store's; visitors with a store see the loader until their own call returns
+  const seedAllowed = useServerSeedAllowed();
+  const [hasLiveDetails, setHasLiveDetails] = useState(false);
+  const isSeeded = !hasLiveDetails && !!initialProductDetails?.item;
+  useIsomorphicLayoutEffect(() => {
+    if (!seedAllowed && !hasLiveDetails && initialProductDetails?.item) setProductDetails(emptyProductDetails());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seedAllowed]);
 
   // Max Quantity Toast State
   const [showMaxQuantityToast, setShowMaxQuantityToast] = useState(false);
@@ -639,6 +650,7 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
       const successHandler = (data: any) => {
         if (data?.data) {
           setProductDetails({ ...data.data, isLoading: false });
+          setHasLiveDetails(true);
 
           // Track GA Event: view_item
           const item = data.data.item;
@@ -675,6 +687,7 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
 
       const failureHandler = (data: any) => {
         setProductDetails((prev) => ({ ...prev, isLoading: false }));
+        setHasLiveDetails(true);
         setFetchError(true);
       };
 
@@ -870,7 +883,7 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
       </Head>
 
       {/* <div className="mt-[4vw]" style={{ backgroundColor: '#FFF9E5' }}> */}
-      <div className="mt-[4vw]">
+      <div className="mt-[4vw]" {...seededAttr(isSeeded)}>
         {/* Max Quantity Toast */}
         <MaxQuantityToast
           maxQuantity={toastMaxQuantity}

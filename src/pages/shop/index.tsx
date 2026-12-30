@@ -29,6 +29,7 @@ import CategorySection from '@/components/ShopV2/CategorySection';
 import ScrollReveal from '@/components/shared/ScrollReveal';
 import { originData } from '@/utilities/originData';
 import { PageSeo, listingStructuredData } from '@/utilities/listingSeo';
+import { useServerSeed, seededAttr } from '@/utilities/hooks/useServerSeed';
 
 interface HomeProps {
   mainMenuItems: MainMenuType[];
@@ -41,7 +42,8 @@ interface HomeProps {
 const ShopPage = (props: HomeProps) => {
   const { mainMenuItems, footerData, initialShopData, shopSeo } = props;
   const isMobile = useMediaQuery(650);
-  const [loading, setLoading] = useState(!initialShopData?.length);
+  // true until the visitor's own shop-all call returns
+  const [loading, setLoading] = useState(true);
   const [showDownloadApp, setShowDownloadApp] = useState(false);
   const [downloadAppReady, setDownloadAppReady] = useState(false);
   const [videosPreloaded, setVideosPreloaded] = useState(false);
@@ -55,8 +57,13 @@ const ShopPage = (props: HomeProps) => {
   const loginDetails = useSelector((state: any) => state.loginDetails);
 
   // console.log(filteredCategories,"Category");
-  // Server-rendered default-store data is used until the client fetch (with the visitor's store-id) fills redux.
-  const categories = filteredCategories.categories?.length ? filteredCategories.categories : initialShopData;
+  // Server-rendered default-store data is shown only to visitors without a store (it is what their own call
+  // returns); visitors with a store see the loader until their store's response fills redux.
+  const shopSeed = useServerSeed(initialShopData);
+  const hasLiveCategories = !!filteredCategories.categories?.length;
+  const isSeeded = !hasLiveCategories && !!shopSeed?.length;
+  const categories = hasLiveCategories ? filteredCategories.categories : shopSeed;
+  const showLoader = loading && !hasLiveCategories && !isSeeded;
   const mainCategoryData = categories?.find((item: any) => item.type === 'main-category')?.data || [];
   const subCategories = categories?.filter((item: any) => item.type !== 'main-category');
   const featureditemdata = categories?.find((item: any) => item.type === 'featured-item')?.data || [];
@@ -237,7 +244,13 @@ const ShopPage = (props: HomeProps) => {
           <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(list) }} />
         ))}
       </Head>
-      {loading ? <PageLoader /> : <LoadedUI />}
+      {showLoader ? (
+        <PageLoader />
+      ) : (
+        <div {...seededAttr(isSeeded)}>
+          <LoadedUI />
+        </div>
+      )}
     </Layout>
   );
 };

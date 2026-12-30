@@ -38,6 +38,7 @@ import ScrollUnderline from '@/components/shared/ScrollUnderline';
 import ScrollReveal from '@/components/shared/ScrollReveal';
 import { originData } from '@/utilities/originData';
 import { PageSeo, listingStructuredData } from '@/utilities/listingSeo';
+import { useServerSeed, seededAttr } from '@/utilities/hooks/useServerSeed';
 
 interface HomeProps {
   uspCardsData: UspCardsData;
@@ -101,8 +102,12 @@ const Home = ({
   const isTablet = useMediaQuery(theme.breakpoints.down('md'));
   // Seeded from getServerSideProps (public default-store data) so the server HTML has real content;
   // the effect below still refetches with the visitor's store-id.
-  const [homepageData, setHomepageData] = useState<any>(initialHomepageData ?? null);
-  const [loading, setLoading] = useState(!initialHomepageData);
+  // The seed is shown only to visitors without a store; `undefined` until the visitor's own call returns.
+  const homepageSeed = useServerSeed(initialHomepageData);
+  const [liveHomepageData, setLiveHomepageData] = useState<any>(undefined);
+  const homepageData = liveHomepageData !== undefined ? liveHomepageData : homepageSeed;
+  const loading = liveHomepageData === undefined && !homepageSeed;
+  const isSeeded = liveHomepageData === undefined && !!homepageSeed;
   const [fetchError, setFetchError] = useState(false);
   const getDataFromApi = useGetDataFromApi();
   const loginDetails = useSelector((state: any) => state.loginDetails);
@@ -135,13 +140,11 @@ const Home = ({
 
     const successHandler = (data: any) => {
       // console.log(data);
-      setHomepageData(data?.data);
-      setLoading(false);
+      setLiveHomepageData(data?.data ?? null);
     };
 
     const failureHandler = () => {
-      setHomepageData(null);
-      setLoading(false);
+      setLiveHomepageData(null);
       setFetchError(true);
     };
 
@@ -156,7 +159,7 @@ const Home = ({
     trackEvent(AnalyticsEvents.HOME);
   }, [loginDetails.isLogin, address.defaultAddress?.store_id]);
 
-  const mainCategoryData = homepageData?.find((item: any) => item.type === 'main-category')?.data || categories || [];
+  const mainCategoryData = homepageData?.find((item: any) => item.type === 'main-category')?.data || [];
   const blendsCategoryData = homepageData?.find((item: any) => item.type === 'blends-category')?.data;
   const popularProduceData = homepageData?.find((item: any) => item.type === 'products-recommendation') || {
     title: 'Popular Produce',
@@ -249,7 +252,7 @@ const Home = ({
             </p>
           </div>
         ) : (
-          <>
+          <div className="w-full" {...seededAttr(isSeeded)}>
             <ScrollReveal direction="up" delay={0}>
               <div className="w-full px-[3vw] mob:mt-[2vw]">
                 <HomeCategorySection
@@ -271,7 +274,7 @@ const Home = ({
                 {/* <PopularProduce categoryDetail={popularProduceData} /> */}
               </div>
             </ScrollReveal>
-          </>
+          </div>
         )}
 
         {/* <BeforeBox mdTopOffset={isMobile ? -90 : 50} mdBottomOffset={isMobile ? 20 : 80}> */}

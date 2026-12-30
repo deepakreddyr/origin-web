@@ -48,6 +48,10 @@ const HomeCategorySection = ({ categories, blendsCategory, loading, title }: Hom
 
   const finalBlendsCategory = blendsCategory && blendsCategory.length > 0 ? blendsCategory[0] : blendsFromMain;
 
+  // Category images sit 16vw above their cards on mobile (top-[-16vw]), so the grid needs that much room
+  // above the first row. The blends banner has no lifted image, so when it leads only a small gap is needed.
+  const blendsLeadsOnMobile = mobile && !!finalBlendsCategory;
+
   return (
     <div className="py-[4vw] mob:py-[8vw] relative">
       <div className="w-[92vw] md:w-[80vw] mx-auto">
@@ -60,11 +64,11 @@ const HomeCategorySection = ({ categories, blendsCategory, loading, title }: Hom
         )}
 
         <div
-          className="
+          className={`
           grid grid-cols-2 tabp:grid-cols-4
           gap-[4vw] mob:gap-x-[4vw] mob:gap-y-[12vw]
-          pt-[4vw] mob:pt-[14vw]
-        "
+          pt-[4vw] ${blendsLeadsOnMobile ? 'mob:pt-[2vw]' : 'mob:pt-[16vw]'}
+        `}
         >
           {mobile && finalBlendsCategory && (
             <BlendsCategoryCard category={finalBlendsCategory} generateHref={generateHref} />
@@ -90,6 +94,7 @@ const BlendsCategoryCard = ({ category, generateHref }: { category: any; generat
       className="
         lg:col-span-2 col-span-2 relative
         rounded-[20px] mob:rounded-[15px]
+        mob:mb-[4vw]
         overflow-hidden group min-h-[17vw] mob:min-h-[44vw]
         flex flex-col items-center justify-end
       "
