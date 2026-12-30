@@ -14,6 +14,7 @@ import {
 } from '@/components/subscription/subscriptionSeo';
 import { unprotectedUrl } from '@/url';
 import { originData } from '@/utilities/originData';
+import { PUBLIC_API_HEADERS } from '@/utilities/publicApiHeaders';
 
 interface LatitudeBuildPageProps {
   mainMenuItems: MainMenuType[];
@@ -56,9 +57,9 @@ export const getServerSideProps: GetServerSideProps = async ({ query, res }) => 
     const [basketResponse] = await Promise.all([
       // Public skip-login item detail (default store), like the product page: only feeds the head
       basketId
-        ? fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['searchForProduct']}/${basketId}`).catch(
-            () => null
-          )
+        ? fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['searchForProduct']}/${basketId}`, {
+            headers: PUBLIC_API_HEADERS
+          }).catch(() => null)
         : Promise.resolve(null)
     ]);
     const originApiData = originData;

@@ -11,7 +11,8 @@ export const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayo
 export const HAS_STORE_CLASS = 'mm-has-store';
 
 /** Inline script for _document: hides server-seeded content before React loads for visitors with a store. */
-export const HAS_STORE_SCRIPT = `try{var a=localStorage.getItem('selected_address'),s=localStorage.getItem('store-id'),id=null;if(a){id=JSON.parse(a).store_id}if(!id&&s&&s!=='null'){id=s}if(id){document.documentElement.classList.add('${HAS_STORE_CLASS}')}}catch(e){}`;
+// Same rule as resolveStoreId (utilities/storeId): the bare `store-id` key only counts when logged in.
+export const HAS_STORE_SCRIPT = `try{var a=localStorage.getItem('selected_address'),s=localStorage.getItem('store-id'),t=localStorage.getItem('user_token'),id=null;if(a){id=JSON.parse(a).store_id}if(!id&&t&&s&&s!=='null'){id=s}if(id){document.documentElement.classList.add('${HAS_STORE_CLASS}')}}catch(e){}`;
 
 export const HAS_STORE_STYLE = `.${HAS_STORE_CLASS} [data-store-seeded]{visibility:hidden}`;
 

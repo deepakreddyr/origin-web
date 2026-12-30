@@ -39,6 +39,7 @@ import ScrollReveal from '@/components/shared/ScrollReveal';
 import { originData } from '@/utilities/originData';
 import { PageSeo, listingStructuredData } from '@/utilities/listingSeo';
 import { useServerSeed, seededAttr } from '@/utilities/hooks/useServerSeed';
+import { PUBLIC_API_HEADERS } from '@/utilities/publicApiHeaders';
 
 interface HomeProps {
   uspCardsData: UspCardsData;
@@ -439,7 +440,9 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
     const [homepageResponse] = await Promise.all([
       // Public skip-login endpoint: no token or store-id needed, returns default-store homepage data.
-      fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getHomepage']).catch(() => null)
+      fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getHomepage'], {
+        headers: PUBLIC_API_HEADERS
+      }).catch(() => null)
     ]);
     const originApiData = originData;
     const homepageJson = homepageResponse?.ok ? await homepageResponse.json().catch(() => null) : null;

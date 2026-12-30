@@ -1,5 +1,6 @@
 import { GetServerSideProps } from 'next';
 import { unprotectedUrl } from '@/url';
+import { PUBLIC_API_HEADERS } from '@/utilities/publicApiHeaders';
 
 const BASE_URL = 'https://originfresh.in';
 
@@ -27,7 +28,7 @@ const escapeXml = (value: string) =>
     .replace(/'/g, '&apos;');
 
 const fetchJson = async (path: string) => {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${path}`);
+  const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${path}`, { headers: PUBLIC_API_HEADERS });
   if (!response.ok) return null;
   return response.json();
 };

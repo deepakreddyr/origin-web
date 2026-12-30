@@ -30,6 +30,7 @@ import ScrollReveal from '@/components/shared/ScrollReveal';
 import { originData } from '@/utilities/originData';
 import { PageSeo, listingStructuredData } from '@/utilities/listingSeo';
 import { useServerSeed, seededAttr } from '@/utilities/hooks/useServerSeed';
+import { PUBLIC_API_HEADERS } from '@/utilities/publicApiHeaders';
 
 interface HomeProps {
   mainMenuItems: MainMenuType[];
@@ -259,7 +260,9 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   try {
     const [shopResponse] = await Promise.all([
       // Public skip-login endpoint: no token or store-id needed, returns default-store catalogue.
-      fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getShopDetails']).catch(() => null)
+      fetch(process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getShopDetails'], {
+        headers: PUBLIC_API_HEADERS
+      }).catch(() => null)
     ]);
     const originApiData = originData;
     const shopJson = shopResponse?.ok ? await shopResponse.json().catch(() => null) : null;

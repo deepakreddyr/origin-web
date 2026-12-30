@@ -25,6 +25,7 @@ import { setIsSidebarOpen, setTabType } from '@/store/slice/loginSlice';
 import CustomHead from '@/components/shared/CustomHead';
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
 import { originData } from '@/utilities/originData';
+import { resolveStoreId } from '@/utilities/storeId';
 // --- END ASSUMED IMPORT ---
 
 // Updated Product interface to match your API response
@@ -260,8 +261,8 @@ const SearchResults = (props: HomeProps) => {
         headers['MM-Build-Version'] = '1.0.1';
       }
 
-      const storeId = localStorage.getItem('store-id');
-      if (storeId && storeId !== 'null') {
+      const storeId = resolveStoreId();
+      if (storeId) {
         headers['store-id'] = storeId;
       }
 

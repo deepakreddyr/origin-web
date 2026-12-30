@@ -19,8 +19,16 @@ describe('useServerSeed', () => {
     expect(result.current).toBeNull();
   });
 
-  it('also treats a bare store-id as a selected store', () => {
+  it('a leftover bare store-id does not count for logged-out visitors (skip login)', () => {
     localStorage.setItem('store-id', '7');
+    expect(visitorHasStore()).toBe(false);
+    const { result } = renderHook(() => useServerSeed(['default-store']));
+    expect(result.current).toEqual(['default-store']);
+  });
+
+  it('a bare store-id counts once logged in (e.g. during registration)', () => {
+    localStorage.setItem('store-id', '7');
+    localStorage.setItem('user_token', 'tok');
     const { result } = renderHook(() => useServerSeed(['default-store']));
     expect(result.current).toBeNull();
   });
@@ -34,6 +42,15 @@ describe('useServerSeed', () => {
 describe('pre-paint guard script', () => {
   it('marks <html> when the visitor has a store', () => {
     localStorage.setItem('selected_address', JSON.stringify({ store_id: 7 }));
+    runGuard();
+    expect(document.documentElement.classList.contains(HAS_STORE_CLASS)).toBe(true);
+  });
+
+  it('ignores a leftover store-id when logged out, honours it when logged in', () => {
+    localStorage.setItem('store-id', '7');
+    runGuard();
+    expect(document.documentElement.classList.contains(HAS_STORE_CLASS)).toBe(false);
+    localStorage.setItem('user_token', 'tok');
     runGuard();
     expect(document.documentElement.classList.contains(HAS_STORE_CLASS)).toBe(true);
   });

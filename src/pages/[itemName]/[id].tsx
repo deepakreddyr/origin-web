@@ -6,6 +6,7 @@ import { useMediaQuery } from '@/utilities/hooks/useMediaQuery';
 import { GetServerSideProps } from 'next';
 import CategorySection from '@/components/ShopV2/CategorySection';
 import { originData } from '@/utilities/originData';
+import { PUBLIC_API_HEADERS } from '@/utilities/publicApiHeaders';
 
 interface UOM {
   price: number;
@@ -70,7 +71,9 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
   try {
     const [productResponse] = await Promise.all([
       // Public skip-login endpoint: works without a token or store-id, so crawlers get default-store data.
-      fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['searchForProduct']}/${id}`)
+      fetch(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['searchForProduct']}/${id}`, {
+        headers: PUBLIC_API_HEADERS
+      })
     ]);
 
     if (productResponse.status === 404) {

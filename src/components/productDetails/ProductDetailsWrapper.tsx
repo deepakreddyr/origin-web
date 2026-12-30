@@ -37,6 +37,7 @@ import BasketSheet from '@/components/shared/BasketSheet/BasketSheet';
 import { seededAttr, useIsomorphicLayoutEffect, useServerSeedAllowed } from '@/utilities/hooks/useServerSeed';
 import BasketViewButton from '@/components/shared/BasketSheet/BasketViewButton';
 import { isBasketProduct, isBasketUom } from '@/utilities/basket';
+import { resolveStoreId } from '@/utilities/storeId';
 
 // Type definitions
 interface UOM {
@@ -640,7 +641,7 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
         apiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['searchForProduct'] + `/${query.id}`;
       }
 
-      const finalStoreId = storeId || localStorage.getItem('store-id');
+      const finalStoreId = storeId || resolveStoreId();
       if (finalStoreId && finalStoreId !== 'null') {
         additionalHeaders = {
           'store-id': String(finalStoreId)

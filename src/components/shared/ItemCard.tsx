@@ -105,6 +105,8 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
   // Check if this is a basket item
   const isBasketItem = isBasketProduct(itemDetails);
 
+  // Waitlisted items are not sold yet, so they read "Coming soon" rather than "Out of stock"
+  const isComingSoon = !!itemDetails?.show_waitlist_button;
   const availableUOMs = itemDetails?.multiple_uoms?.filter((uom: any) => uom?.is_available) || [];
 
   const hasMultipleUOMs = availableUOMs.length > 1;
@@ -180,7 +182,7 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
         >
           {/* Image Container */}
           <div className="relative bg-primary-100 flex items-center justify-center w-[16.67vw] mob:w-[40vw] h-[14.5vw] mob:h-[38vw] rounded-[1.67vw] mob:rounded-[4.1vw] overflow-hidden">
-            <div className={`relative w-full h-full ${!selectedUOM.is_available ? 'grayscale' : ''}`}>
+            <div className={`relative w-full h-full ${!selectedUOM.is_available && !isComingSoon ? 'grayscale' : ''}`}>
               {/* the item's media (videos and images), swipeable when there is more than one */}
               <ItemCardMedia item={itemDetails} />
             </div>
@@ -197,10 +199,16 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
               </div>
             )}
 
-            {!selectedUOM.is_available && (
-              <div className="bg-black-op-50 absolute top-0 w-full px-[1.1vw] mob:px-[4.1vw] py-[.7vw] mob:py-[2vw] rounded-t-[1.1vw] mob:rounded-t-[4.1vw] flex justify-center">
-                <p className="text-[.78vw] mob:text-[3vw] font-[SofiaPro] font-semibold text-white">OUT OF STOCK</p>
+            {isComingSoon ? (
+              <div className="bg-[#146321] absolute top-0 w-full px-[1.1vw] mob:px-[4.1vw] py-[.7vw] mob:py-[2vw] rounded-t-[1.1vw] mob:rounded-t-[4.1vw] flex justify-center">
+                <p className="text-[.78vw] mob:text-[3vw] font-[SofiaPro] font-semibold text-white">COMING SOON</p>
               </div>
+            ) : (
+              !selectedUOM.is_available && (
+                <div className="bg-black-op-50 absolute top-0 w-full px-[1.1vw] mob:px-[4.1vw] py-[.7vw] mob:py-[2vw] rounded-t-[1.1vw] mob:rounded-t-[4.1vw] flex justify-center">
+                  <p className="text-[.78vw] mob:text-[3vw] font-[SofiaPro] font-semibold text-white">OUT OF STOCK</p>
+                </div>
+              )
             )}
           </div>
 

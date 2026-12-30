@@ -1,4 +1,5 @@
 import { getVisitorId } from './visitor';
+import { resolveStoreId } from './storeId';
 
 export class ResponseError extends Error {
   public response: Response;
@@ -64,33 +65,9 @@ export async function request(
       headers['X-Visitor-Id'] = visitorId;
     }
 
-    // Auto-inject store-id if not already provided by the caller
+    // Auto-inject store-id if not already provided by the caller (none for logged-out visitors without an address)
     if (!headers['store-id']) {
-      let resolvedStoreId: string | null = null;
-
-      // Try selected_address first (primary source)
-      try {
-        const selectedAddress = localStorage.getItem('selected_address');
-        if (selectedAddress) {
-          const parsed = JSON.parse(selectedAddress);
-          if (parsed?.store_id) {
-            resolvedStoreId = String(parsed.store_id);
-          }
-        }
-      } catch {}
-
-      // Fallback to standalone store-id (e.g. during registration)
-      if (!resolvedStoreId) {
-        const storeId = localStorage.getItem('store-id');
-        if (storeId && storeId !== 'null') {
-          try {
-            resolvedStoreId = String(JSON.parse(storeId));
-          } catch {
-            resolvedStoreId = storeId;
-          }
-        }
-      }
-
+      const resolvedStoreId = resolveStoreId();
       if (resolvedStoreId) {
         headers['store-id'] = resolvedStoreId;
       }

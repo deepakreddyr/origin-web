@@ -7,7 +7,9 @@ import { renderWithStore } from '@/__tests__/utils/renderWithStore';
 import { basketProduct, normalMultiUomProduct } from '@/__tests__/fixtures/cart';
 
 vi.mock('@/utilities/gtag', () => ({ event: vi.fn() }));
-vi.mock('@/hooks/useWaitlist', () => ({ useWaitlist: () => ({}) }));
+vi.mock('@/hooks/useWaitlist', () => ({
+  useWaitlist: () => ({ toast: { visible: false, message: '', type: 'success' }, closeToast: vi.fn() })
+}));
 vi.mock('@mui/material', async (orig) => ({ ...(await orig<any>()), useMediaQuery: () => false }));
 
 const singleUom = (): any => {
@@ -74,5 +76,23 @@ describe('ItemCard', () => {
     renderWithStore(<ItemCard itemDetails={basketProduct({ is_available: false })} />);
     expect(screen.getByText('Notify')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /View/ })).not.toBeInTheDocument();
+  });
+
+  it('out-of-stock item still shows the OUT OF STOCK banner', () => {
+    const p = singleUom();
+    p.multiple_uoms[0].is_available = false;
+    renderWithStore(<ItemCard itemDetails={p} />);
+    expect(screen.getByText('OUT OF STOCK')).toBeInTheDocument();
+    expect(screen.queryByText('COMING SOON')).not.toBeInTheDocument();
+  });
+
+  it('waitlist item shows COMING SOON instead of OUT OF STOCK', () => {
+    const p = singleUom();
+    p.multiple_uoms[0].is_available = false;
+    p.show_waitlist_button = true;
+    renderWithStore(<ItemCard itemDetails={p} />);
+    expect(screen.getByText('COMING SOON')).toHaveClass('font-[SofiaPro]');
+    expect(screen.queryByText('OUT OF STOCK')).not.toBeInTheDocument();
+    expect(screen.queryByText('Notify')).not.toBeInTheDocument();
   });
 });

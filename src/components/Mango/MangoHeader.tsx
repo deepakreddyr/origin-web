@@ -16,6 +16,7 @@ import cartIcon from '/public/assets/icons/cartIcon.png';
 import locationArrow from '/public/assets/svg/locationarrow.svg';
 import userIcon from '/public/assets/images/userIcon.png';
 import CircularProgress from '@mui/material/CircularProgress';
+import { resolveStoreId } from '@/utilities/storeId';
 
 interface MangoHeaderProps {
   isHeaderSticky?: boolean;
@@ -98,7 +99,7 @@ const MangoHeader = ({ isHeaderSticky = true, disableSkipLogin = false }: MangoH
     const token = localStorage.getItem('user_token');
     const parentCategoryId = localStorage.getItem('mango_parent_category_id') || '33';
 
-    const storeId = address.defaultAddress?.store_id || localStorage.getItem('store-id');
+    const storeId = address.defaultAddress?.store_id || resolveStoreId();
 
     let apiUrl =
       process.env.NEXT_PUBLIC_BACKEND_API_URL +

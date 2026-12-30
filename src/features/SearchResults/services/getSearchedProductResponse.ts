@@ -1,5 +1,6 @@
 import { header, request } from '@/utilities/request';
 import type { ISearchedProductAtom } from '../context/atoms';
+import { resolveStoreId } from '@/utilities/storeId';
 
 export const getSearchedProductResponse = async (set: any) => {
   try {
@@ -18,11 +19,7 @@ export const getSearchedProductResponse = async (set: any) => {
         Authorization: header(),
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        ...(typeof window !== 'undefined' &&
-        localStorage.getItem('store-id') &&
-        localStorage.getItem('store-id') !== 'null'
-          ? { 'store-id': localStorage.getItem('store-id') as string }
-          : {})
+        ...(resolveStoreId() ? { 'store-id': resolveStoreId() as string } : {})
       }
     });
 

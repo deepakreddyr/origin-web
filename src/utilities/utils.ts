@@ -1,6 +1,7 @@
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
 import { Product } from './shop/types';
 import { isBasketUom, sanitizeGiftText, toBasketPayload } from './basket';
+import { resolveStoreId } from './storeId';
 
 export const getAddressAndStoreId = () => {
   if (typeof window === 'undefined') return null;
@@ -14,16 +15,11 @@ export const getAddressAndStoreId = () => {
     console.error('Error parsing selected_address from localStorage:', error);
   }
 
-  // Fallback to standalone store-id if selected_address is not yet present (e.g. during registration)
+  // Fallback to the standalone store-id if selected_address is not yet present (e.g. during registration).
+  // Only for logged-in users: a logged-out visitor without an address has no store.
   if (!parsedAddress || !parsedAddress.store_id) {
-    const storeId = localStorage.getItem('store-id');
-    if (storeId && storeId !== 'null') {
-      try {
-        return { store_id: JSON.parse(storeId) };
-      } catch (e) {
-        return { store_id: storeId };
-      }
-    }
+    const storeId = resolveStoreId();
+    if (storeId) return { store_id: storeId };
   }
 
   return parsedAddress;

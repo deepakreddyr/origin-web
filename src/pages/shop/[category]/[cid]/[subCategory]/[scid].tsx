@@ -39,6 +39,8 @@ import WhyOriginAndTestimonial from '@/components/ShopV2/WhyOriginAndTestimonial
 import CustomHead from '@/components/shared/CustomHead';
 import { CategoryFaq, CategoryIntro } from '@/components/ShopV2/CategorySeoContent';
 import { originData } from '@/utilities/originData';
+import { resolveStoreId } from '@/utilities/storeId';
+import { PUBLIC_API_HEADERS } from '@/utilities/publicApiHeaders';
 
 interface HomeProps {
   mainMenuItems: MainMenuType[];
@@ -176,8 +178,8 @@ const ShopDetails = (props: HomeProps) => {
           `/sub-categories/${query.scid}`;
       }
 
-      const storeId = localStorage.getItem('store-id');
-      if (storeId && storeId !== 'null') {
+      const storeId = resolveStoreId();
+      if (storeId) {
         additionalHeaders = {
           'store-id': storeId
         };
@@ -242,8 +244,8 @@ const ShopDetails = (props: HomeProps) => {
         apiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + unprotectedUrl['getShopDetails'];
       }
 
-      const storeId = localStorage.getItem('store-id');
-      if (storeId && storeId !== 'null') {
+      const storeId = resolveStoreId();
+      if (storeId) {
         additionalHeaders = {
           'store-id': storeId
         };
@@ -343,7 +345,8 @@ export const getServerSideProps: GetServerSideProps = async ({ params, res }) =>
     const [categoryResponse] = await Promise.all([
       // Public skip-login endpoint: no token or store-id needed, returns default-store items.
       fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['getCategories']}/${cid}/sub-categories/${scid}`
+        `${process.env.NEXT_PUBLIC_BACKEND_API_URL}${unprotectedUrl['getCategories']}/${cid}/sub-categories/${scid}`,
+        { headers: PUBLIC_API_HEADERS }
       ).catch(() => null)
     ]);
 
