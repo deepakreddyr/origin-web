@@ -250,11 +250,11 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
       <div className="w-full md:w-1/2 flex flex-col items-start text-left">
         <h3 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#4B7C59] mb-6 leading-tight">{item.name}</h3>
 
-        <p className="text-gray-600 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">{description}</p>
+        <p className="font-[SofiaPro] text-gray-600 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">{description}</p>
 
         {bestFor && (
           <div className="mb-12">
-            <p className="text-base md:text-lg">
+            <p className="font-[SofiaPro] text-base md:text-lg">
               <span className="font-bold text-gray-900">Best for</span>
               <span className="text-gray-600 ml-2">{bestFor}</span>
             </p>
@@ -263,7 +263,7 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
 
         <div className="flex items-center justify-between w-full mt-auto">
           {/* Price Section */}
-          <div className="flex items-baseline gap-3">
+          <div className="flex items-baseline gap-3 font-[SofiaPro]">
             <span className="text-gray-500 text-xl font-medium">{defaultUom?.unit}</span>
             <span className="text-xl md:text-xl font-bold text-[#4B7C59]">₹{defaultUom?.price}</span>
             {defaultUom?.market_price > 0 && defaultUom.market_price > defaultUom.price && (
@@ -299,7 +299,7 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
             ) : requiresSelection ? (
               <button
                 onClick={() => setIsPopupOpen(true)}
-                className="bg-primary text-black font-bold h-[2.5vw] mob:h-[8.5vw] px-[1vw] mob:px-[3vw] rounded-full flex items-center justify-center gap-1 transition-all text-[.97vw] mob:text-[3.2vw]"
+                className="bg-primary text-black font-[SofiaPro] font-bold h-[2.5vw] mob:h-[8.5vw] px-[1vw] mob:px-[3vw] rounded-full flex items-center justify-center gap-1 transition-all text-[.97vw] mob:text-[3.2vw]"
               >
                 Add
                 <KeyboardArrowDownIcon sx={{ fontSize: isMobile ? '4vw' : '1.2vw' }} />

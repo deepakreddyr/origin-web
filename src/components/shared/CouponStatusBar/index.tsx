@@ -21,6 +21,7 @@ import { isCouponApplied } from '@/features/CouponPage/context/atoms';
 import { useCartStore } from '@/hooks/useCartStore';
 import { setMangoCouponDetails, setMangoDiscountAmount, setMangoAmountToPay } from '@/store/slice/MangoCartSlice';
 import { isAccountIsOpen } from '@/features/AccountPage/context/atoms';
+import { useHideOnScroll } from '@/utilities/hooks/useHideOnScroll';
 
 const HIDDEN_PATHS = [
   '/cart',
@@ -34,7 +35,7 @@ const HIDDEN_PATHS = [
   '/subscription'
 ];
 
-const CouponStatusBar: React.FC = () => {
+const CouponStatusBar: React.FC<{ hideOnScroll?: boolean }> = ({ hideOnScroll = true }) => {
   const router = useRouter();
   const dispatch = useDispatch();
   const { cart, isMangoPage } = useCartStore();
@@ -48,6 +49,8 @@ const CouponStatusBar: React.FC = () => {
   const [, setAppliedCoupon] = useAtom(isCouponApplied);
   const [isAccountOpen] = useAtom(isAccountIsOpen);
   const isMobile = useMediaQuery(600);
+  // slides off the bottom while scrolling down, back on scroll up (in step with the header)
+  const isHiddenOnScroll = useHideOnScroll(hideOnScroll);
 
   const couponList = couponsState.coupons || [];
   const [activeIndex, setActiveIndex] = useState(0);
@@ -235,7 +238,8 @@ const CouponStatusBar: React.FC = () => {
         position: 'fixed',
         bottom: 16,
         left: '50%',
-        transform: 'translateX(-50%)',
+        transform: isHiddenOnScroll ? 'translate(-50%, calc(100% + 24px))' : 'translateX(-50%)',
+        transition: 'transform 300ms ease-in-out',
         width: 'calc(100% - 32px)',
         maxWidth: 420,
         zIndex: 50,
@@ -249,7 +253,6 @@ const CouponStatusBar: React.FC = () => {
           backgroundColor: '#006B4A',
           borderRadius: 100,
           padding: '8px 16px 8px 12px',
-          boxShadow: '0 8px 16px rgba(0,0,0,0.3)',
           overflow: 'hidden',
           position: 'relative',
           width: '100%'

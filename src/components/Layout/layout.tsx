@@ -41,7 +41,7 @@ export default function Layout({
   useTopPadding = false,
   isHeader = true,
   transparentColor,
-  hideOnScroll = false
+  hideOnScroll = true
 }: {
   children: React.ReactNode;
   mainMenuItems: MainMenuType[];
@@ -213,7 +213,9 @@ export default function Layout({
         )}
         <SidebarScreen />
         <main className={`${useTopPadding ? 'pt-[22vw] mob:pt-[35vw] md:pt-[6vw]' : ''}`}>{children}</main>
-        {query.type !== 'app' && !router.pathname.startsWith('/creators') && <CouponStatusBar />}
+        {query.type !== 'app' && !router.pathname.startsWith('/creators') && (
+          <CouponStatusBar hideOnScroll={hideOnScroll} />
+        )}
         {showDownloadApp && (
           <DownloadAppWrapper
             onClose={() => {

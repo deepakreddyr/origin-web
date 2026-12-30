@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useHideOnScroll } from '@/utilities/hooks/useHideOnScroll';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
@@ -82,7 +83,7 @@ const AnimatedPlaceholder = () => {
   );
 };
 
-const Header = ({ mainMenuItems, isHeaderSticky, search = false, transparentColor, hideOnScroll = false }: Props) => {
+const Header = ({ mainMenuItems, isHeaderSticky, search = false, transparentColor, hideOnScroll = true }: Props) => {
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [topBarTransition, setTopBarTransition] = useState(false);
@@ -91,7 +92,8 @@ const Header = ({ mainMenuItems, isHeaderSticky, search = false, transparentColo
   const [currentSearchQuery, setCurrentSearchQuery] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isOpaque, setIsOpaque] = useState(false);
-  const [isHiddenOnScroll, setIsHiddenOnScroll] = useState(false);
+  // hide the header (and the coupon bar) when scrolling down, bring it back on scroll up
+  const isHiddenOnScroll = useHideOnScroll(hideOnScroll);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -298,20 +300,6 @@ const Header = ({ mainMenuItems, isHeaderSticky, search = false, transparentColo
     }, 150);
   };
 
-  // Opt-in: hide the header when scrolling down, bring it back on scroll up
-  useEffect(() => {
-    if (!hideOnScroll) return;
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastY) < 6) return;
-      setIsHiddenOnScroll(y > lastY && y > 80);
-      lastY = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [hideOnScroll]);
-
   useEffect(() => {
     const handleScroll = () => {
       const position = window.scrollY;
@@ -343,7 +331,7 @@ const Header = ({ mainMenuItems, isHeaderSticky, search = false, transparentColo
   return (
     <div
       ref={menuRef}
-      className={`${isHeaderSticky ? 'fixed top-0' : 'absolute top-0'} flex items-center flex-col w-full z-[100] ${hideOnScroll ? 'transition-transform duration-300' : ''} ${hideOnScroll && isHiddenOnScroll && !drawerOpen ? '-translate-y-full' : ''} ${isMobile && loginDetails.isSidebarOpen ? 'hidden' : ''}`}
+      className={`${isHeaderSticky ? 'fixed top-0' : 'absolute top-0'} flex items-center flex-col w-full z-[100] ${hideOnScroll ? 'transition-transform duration-300' : ''} ${isHiddenOnScroll && !drawerOpen && !isSearchActive ? '-translate-y-full' : ''} ${isMobile && loginDetails.isSidebarOpen ? 'hidden' : ''}`}
     >
       {/* <OffersRibbon /> */}
 
@@ -648,7 +636,8 @@ const Header = ({ mainMenuItems, isHeaderSticky, search = false, transparentColo
           onClick={handleCartOpen}
           className={`fixed ${
             (!loginDetails.isLogin || (couponsState.coupons && couponsState.coupons.length > 0)) &&
-            !['/cart', '/checkout'].some((p) => router.pathname.startsWith(p))
+            !['/cart', '/checkout'].some((p) => router.pathname.startsWith(p)) &&
+            !isHiddenOnScroll
               ? 'bottom-[22vw]'
               : 'bottom-[5vw]'
           } right-[5vw] z-[99] bg-white p-[4vw] rounded-full shadow-xl border border-gray-200 transition-all duration-300`}
