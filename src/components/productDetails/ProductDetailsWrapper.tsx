@@ -17,7 +17,7 @@ import ProductDetailsPageLoader from '../skeletonLoaders/shop/ProductDetailsPage
 import { useMediaQuery } from '@/utilities/hooks/useMediaQuery';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import itemRipenessSvg from '/public/assets/svg/itemRipeness.svg';
-import PopularProduce from '@/components/ShopV2/PopularProduce';
+import ForgetItemWrapper from './ForgetItemWrapper';
 import Link from 'next/link';
 import CustomHead from '../shared/CustomHead';
 import { useDispatch, useSelector } from 'react-redux';
@@ -910,40 +910,43 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
 
           {mobile ? (
             <div className="space-y-6">
-              <div className="flex flex-col items-center bg-primary-100 rounded-[24px] overflow-hidden border border-[#EDE6CC]/50">
-                <div className="relative w-full aspect-square bg-transparent">
-                  <ImageGallery
-                    media={galleryMedia}
-                    poster={galleryMainImage}
-                    productName={productDetails.item.name}
-                    isAvailable={defaultUOM?.is_available && productDetails.item.is_available}
-                    conversionText={defaultUOM?.conversion_text}
-                    hasRipenessFeature={hasRipenessFeature}
-                    isMangoPage={isMangoPage}
-                  />
-                </div>
+              {/* Image card */}
+              <div className="relative w-full aspect-square bg-[#FAF9F5] rounded-[20px] overflow-hidden border border-[#EDE6CC]/60">
+                <ImageGallery
+                  media={galleryMedia}
+                  poster={galleryMainImage}
+                  productName={productDetails.item.name}
+                  isAvailable={defaultUOM?.is_available && productDetails.item.is_available}
+                  hasRipenessFeature={hasRipenessFeature}
+                  isMangoPage={isMangoPage}
+                />
+              </div>
 
-                <div className="w-full px-6 pt-6 pb-2 space-y-2 text-start">
-                  <h1 className="text-2xl !font-[SofiaPro] font-bold text-[#231F20] leading-tight">
-                    {productDetails.item.name}
-                  </h1>
-                </div>
+              {/* Details card: name, then pack size + price with the add button (as in the app) */}
+              <div className="bg-[#FAF9F5] rounded-[20px] border border-[#EDE6CC]/60 text-start">
+                <h1 className="px-5 py-4 text-lg !font-[SofiaPro] font-semibold text-[#231F20] leading-snug">
+                  {productDetails.item.name}
+                </h1>
 
-                {/* Mobile Price Strip */}
                 {defaultUOM && (
-                  <div className="w-[calc(100%-3rem)] mt-6 mb-8 bg-[#F8F4E9] rounded-xl p-3 flex items-center justify-between border border-[#F3EEDF]">
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-gray-900">{defaultUOM.unit}</span>
+                  <div className="flex items-center justify-between gap-4 border-t border-[#EDE6CC]/60 px-5 py-5">
+                    <div className="flex flex-col gap-1 min-w-0 font-[SofiaPro]">
+                      <p className="text-base text-[#231F20]">
+                        {defaultUOM.unit}
+                        {defaultUOM.conversion_text && (
+                          <span className="ml-2 text-black/50">({defaultUOM.conversion_text})</span>
+                        )}
+                      </p>
                       <div className="flex items-center gap-2">
-                        <span className="text-xl font-bold text-[#231F20]">₹{defaultUOM.price}</span>
                         {defaultUOM.market_price > defaultUOM.price && (
                           <span className="text-sm text-gray-400 line-through">₹{defaultUOM.market_price}</span>
                         )}
+                        <span className="text-base font-medium text-[#231F20]">₹{defaultUOM.price}</span>
                       </div>
                     </div>
                     {/* Action Button: Notify Me OR Add to Cart */}
                     <div
-                      className={`${!defaultUOM?.is_available || !productDetails.item.is_available ? 'w-auto' : ''} rounded-full`}
+                      className={`${!defaultUOM?.is_available || !productDetails.item.is_available ? 'w-auto' : ''} flex-shrink-0 rounded-full`}
                     >
                       {productDetails.item.show_waitlist_button ? (
                         <WaitlistButton
@@ -1128,34 +1131,12 @@ const ProductDetailsWrapper = ({ initialProductDetails, seo }: ProductDetailsWra
             </div>
           )}
 
-          {/* Forgot to Add / Popular Produce */}
-          <div className="mt-16">
-            {/* <div className="flex items-center justify-between mb-8">
-              <h2 className="text-[2.5vw] mob:text-[7vw] font-Stinger font-bold text-[#231F20]">
-                Forgot to add?
-              </h2>s
-            </div> */}
-            {/* Use PopularProduce (rebranded) for the list */}
-            {productDetails.upsell_items && productDetails.upsell_items.length > 0 && (
-              <div className="w-full">
-                {/* We reuse the structure by mocking the categoryDetail expected by PopularProduce */}
-                <PopularProduce
-                  categoryDetail={{
-                    title: 'Forgot to add?', // Title handled above
-                    data: productDetails.upsell_items
-                      .filter((item) => item.multiple_uoms && item.multiple_uoms.length > 0)
-                      .map((item) => ({
-                        ...item,
-                        multiple_uoms: item.multiple_uoms.map((uom) => ({
-                          ...uom,
-                          formatted_price: `₹${uom.price}`
-                        }))
-                      }))
-                  }}
-                />
-              </div>
-            )}
-          </div>
+          {/* Forgot to Add: same spacing as the sections above it */}
+          {productDetails.upsell_items?.length > 0 && (
+            <div className="mt-6 md:mt-12">
+              <ForgetItemWrapper items={productDetails.upsell_items} />
+            </div>
+          )}
         </div>
 
         <style jsx>{`

@@ -39,41 +39,91 @@ import { isBasketProduct } from '@/utilities/basket';
 // --------------------------------------------------------
 // ITEM CARD COMPONENT
 // --------------------------------------------------------
-// compact: smaller card for narrow rails such as the cart's upsell row
-// (the add button and stepper have fixed sizes, so compact scales them down with `zoom`)
-const CARD_SIZES = {
+// Card sizes, split into desktop and mobile halves so a card can be compact on one and regular on the other.
+// compact: smaller card for narrow rails (cart upsell, product page "Forgot to add?"), with the old price
+// stacked above the price like the app, and the add button centred against that two-line price (bottom
+// aligned, it would sit beside the old price and leave the price hanging below it). The add button and
+// stepper have fixed sizes, so compact scales them down with `zoom`.
+type CardSizeClasses = Record<
+  'wrapper' | 'media' | 'nameBox' | 'name' | 'unit' | 'marketPrice' | 'price' | 'priceRow' | 'priceArea' | 'action',
+  string
+>;
+
+const DESKTOP_SIZES: Record<'regular' | 'compact', CardSizeClasses> = {
   regular: {
-    wrapper: 'md:max-w-[16.67vw] mob:max-w-[40vw]',
-    media: 'w-[16.67vw] mob:w-[40vw] h-[14.5vw] mob:h-[38vw]',
-    nameBox: 'h-[5.5vw] mob:h-[15vw]',
-    name: 'text-[1.25vw] mob:text-[3.6vw] pt-[1.389vw] mob:pt-4',
-    unit: 'text-[.97vw] mob:text-[2.8vw]',
-    marketPrice: 'text-[0.8vw] mob:text-[2.2vw]',
-    price: 'text-[1.25vw] mob:text-[3vw]',
+    wrapper: 'md:max-w-[16.67vw]',
+    media: 'w-[16.67vw] h-[14.5vw] rounded-[1.67vw]',
+    nameBox: 'h-[3.5vw] mt-[1.1vw] mb-[.4vw]',
+    name: 'text-[1.25vw] leading-snug',
+    unit: 'text-[.97vw]',
+    marketPrice: 'text-[0.8vw]',
+    price: 'text-[1.25vw]',
+    priceRow: 'flex-col items-start pt-[.4vw]',
+    priceArea: 'items-center',
     action: ''
   },
   compact: {
-    wrapper: 'md:max-w-[9vw] mob:max-w-[30vw]',
-    media: 'w-[9vw] mob:w-[30vw] h-[8.5vw] mob:h-[28vw] !rounded-[1.1vw] mob:!rounded-[3.6vw]',
-    nameBox: 'h-[3.6vw] mob:h-[12.5vw]',
-    name: 'text-[.97vw] mob:text-[3.4vw] pt-[.6vw] mob:pt-[2vw] leading-tight',
-    unit: 'text-[.78vw] mob:text-[2.8vw]',
-    marketPrice: 'text-[.7vw] mob:text-[2.2vw]',
-    price: 'text-[.97vw] mob:text-[3.2vw]',
+    wrapper: 'md:max-w-[9vw]',
+    media: 'w-[9vw] h-[8.5vw] rounded-[1.1vw]',
+    nameBox: 'h-[2.5vw] mt-[.6vw] mb-[.3vw]',
+    name: 'text-[.97vw] leading-tight',
+    unit: 'text-[.78vw]',
+    marketPrice: 'text-[.7vw]',
+    price: 'text-[.97vw]',
+    priceRow: 'flex-col items-start pt-[.2vw]',
+    priceArea: 'items-center',
     action: '[zoom:0.8]'
   }
 };
 
+const MOBILE_SIZES: Record<'regular' | 'compact', CardSizeClasses> = {
+  // same text, stacked price and button as compact; only the card is wider (2 per row in grids)
+  regular: {
+    wrapper: 'mob:max-w-[40vw]',
+    media: 'mob:w-[40vw] mob:h-[38vw] mob:rounded-[4.1vw]',
+    nameBox: 'mob:h-[8.6vw] mob:mt-[2vw] mob:mb-[1vw]',
+    name: 'mob:text-[3.4vw] mob:leading-tight',
+    unit: 'mob:text-[2.8vw]',
+    marketPrice: 'mob:text-[2.4vw]',
+    price: 'mob:text-[3.2vw]',
+    priceRow: 'mob:flex-col mob:items-start mob:gap-0 mob:pt-[.5vw]',
+    priceArea: 'mob:items-center',
+    action: 'mob:[zoom:0.85]'
+  },
+  compact: {
+    wrapper: 'mob:max-w-[30vw]',
+    media: 'mob:w-[30vw] mob:h-[30vw] mob:rounded-[3.6vw]',
+    nameBox: 'mob:h-[8.6vw] mob:mt-[2vw] mob:mb-[1vw]',
+    name: 'mob:text-[3.4vw] mob:leading-tight',
+    unit: 'mob:text-[2.8vw]',
+    marketPrice: 'mob:text-[2.4vw]',
+    price: 'mob:text-[3.2vw]',
+    priceRow: 'mob:flex-col mob:items-start mob:gap-0 mob:pt-[.5vw]',
+    priceArea: 'mob:items-center',
+    action: 'mob:mb-0 mob:[zoom:0.85]'
+  }
+};
+
+export type ItemCardSize = 'regular' | 'compact' | 'mobileCompact';
+
+const cardSizeClasses = (size: ItemCardSize): CardSizeClasses => {
+  const desktop = DESKTOP_SIZES[size === 'compact' ? 'compact' : 'regular'];
+  const mobile = MOBILE_SIZES[size === 'regular' ? 'regular' : 'compact'];
+  return Object.fromEntries(
+    (Object.keys(desktop) as (keyof CardSizeClasses)[]).map((key) => [key, `${desktop[key]} ${mobile[key]}`])
+  ) as CardSizeClasses;
+};
+
 const ItemCard = ({
   itemDetails,
-  compact = false,
+  size = 'regular',
   onNavigate
 }: {
   itemDetails: Product;
-  compact?: boolean;
+  size?: ItemCardSize; // mobileCompact: compact on mobile only (e.g. the product page rail)
   onNavigate?: () => void; // runs before opening the product page, e.g. to close the cart sidebar
 }) => {
-  const sizes = compact ? CARD_SIZES.compact : CARD_SIZES.regular;
+  const sizes = cardSizeClasses(size);
   const router = useRouter();
   const { cart, isMangoPage } = useCartStore();
   const cartItems = cart.items;
@@ -216,9 +266,7 @@ const ItemCard = ({
           className="cursor-pointer w-full text-start group"
         >
           {/* Image Container */}
-          <div
-            className={`relative bg-primary-100 flex items-center justify-center ${sizes.media} rounded-[1.67vw] mob:rounded-[4.1vw] overflow-hidden`}
-          >
+          <div className={`relative bg-primary-100 flex items-center justify-center ${sizes.media} overflow-hidden`}>
             <div className={`relative w-full h-full ${!selectedUOM.is_available && !isComingSoon ? 'grayscale' : ''}`}>
               {/* the item's media (videos and images), swipeable when there is more than one */}
               <ItemCardMedia item={itemDetails} />
@@ -250,15 +298,21 @@ const ItemCard = ({
           </div>
 
           {/* Name Area */}
-          <div className={`${sizes.nameBox} overflow-hidden`}>
+          {/* two lines tall with the name centred in it, so short names don't leave a gap above the pack size */}
+          <div className={`${sizes.nameBox} flex items-center overflow-hidden`}>
             <p className={`font-[SofiaPro] font-semibold ${sizes.name} line-clamp-2`}>{itemDetails.name}</p>
           </div>
 
+          {/* Pack size: its own row under the fixed-height name, so it lines up on every card in a row
+              whatever the name length or whether there is a struck-out price */}
+          <div className="truncate">
+            <p className={`font-[SofiaPro] ${sizes.unit} text-black-op-50 truncate`}>{selectedUOM.unit || '\u00A0'}</p>
+          </div>
+
           {/* Price and Action Area */}
-          <div className="flex items-end justify-between">
+          <div className={`flex justify-between gap-1 ${sizes.priceArea}`}>
             <div>
-              <p className={`font-[SofiaPro] ${sizes.unit} text-black-op-50`}>{selectedUOM.unit}</p>
-              <div className="flex items-center gap-1 mob:pt-[01vw] pt-[.4vw]">
+              <div className={`flex ${sizes.priceRow}`}>
                 {selectedUOM.market_price > 0 && selectedUOM.market_price > selectedUOM.price && (
                   <p className={`text-gray-400 line-through ${sizes.marketPrice} font-[SofiaPro]`}>
                     ₹{selectedUOM.market_price}
@@ -268,7 +322,7 @@ const ItemCard = ({
               </div>
             </div>
 
-            <div className={`mb-1 ${sizes.action}`}>
+            <div className={`flex-shrink-0 ${sizes.action}`}>
               {itemDetails.show_waitlist_button ? (
                 <WaitlistButton itemId={itemDetails.id} isWaitlist={itemDetails.is_waitlist} />
               ) : !selectedUOM.is_available ? (

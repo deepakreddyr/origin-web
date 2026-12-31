@@ -25,7 +25,7 @@ const CartUpsell = () => {
       <div className="flex gap-[1.8vw] mob:gap-[6.5vw] overflow-x-auto noscrollbar scrollbar-none -mx-[1.1vw] mob:-mx-[4.1vw] px-[1.1vw] mob:px-[4.1vw] pb-[.3vw] mob:pb-[1vw]">
         {items.map((item) => (
           <div key={`cart-upsell-${item.id}`} className="flex-shrink-0">
-            <ItemCard itemDetails={item} compact onNavigate={closeCart} />
+            <ItemCard itemDetails={item} size="compact" onNavigate={closeCart} />
           </div>
         ))}
       </div>

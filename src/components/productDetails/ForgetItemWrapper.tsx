@@ -1,57 +1,49 @@
 import React, { useRef } from 'react';
 import ItemCard from '../shared/ItemCard';
-import arrowIcon from '/public/assets/images/arrow.png';
-import Image from 'next/image';
-const ForgetItemWrapper = (props: any) => {
-  const { productDetails } = props;
+import CarouselButtons from '../CarouselButtons/CarouselButtons';
+
+// "Forgot to add?" rail on the product page: a card with the heading, a green fade line edge to edge,
+// and the upsell items as compact cards (compact on mobile only; desktop keeps the regular cards).
+const ForgetItemWrapper = ({ items }: { items: any[] }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const scrollLeft = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({
-        left: -400, // Adjust the scroll distance as needed
-        behavior: 'smooth'
-      });
-    }
-  };
+  // a card needs at least one pack size to show a price and an add button
+  const upsellItems = (items || []).filter((item) => item?.multiple_uoms?.length > 0);
+  if (upsellItems.length === 0) return null;
 
-  const scrollRight = () => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({
-        left: 400, // Adjust the scroll distance as needed
-        behavior: 'smooth'
-      });
-    }
-  };
-  if (productDetails.upsell_items.length === 0) return null;
+  const scrollBy = (left: number) => scrollContainerRef.current?.scrollBy({ left, behavior: 'smooth' });
+
   return (
-    <div className="border rounded-[1.1vw] border-beige-200 p-[1.1vw] mt-[5vw]">
-      <p className="font-[SofiaPro] text-[1.25vw] font-semibold text-black-op-80">Forgot to add?</p>
-      <div
-        style={{ background: 'linear-gradient(90deg, #25874D 0%, rgba(37, 135, 77, 0) 100%)' }}
-        className="w-full h-[3px] mt-[.6vw]"
-      ></div>
-      <div className="flex items-center relative my-[2.1vw]">
-        <button
-          onClick={scrollLeft}
-          className="w-[4.67vw] rotate-180 left-[-2.2vw] absolute z-[1]"
-          aria-label="Scroll Left"
-        >
-          <Image src={arrowIcon} alt="" />
-        </button>
-        <div
-          ref={scrollContainerRef}
-          className="flex overflow-y-scroll gap-[1.67vw] scrollbar-none noscrollbar w-full mx-2"
-        >
-          {productDetails.upsell_items.map((item: any) => (
-            <ItemCard itemDetails={item} key={item.id} />
-          ))}
+    <section className="bg-white rounded-[16px] md:rounded-[24px] border border-[#EDE6CC]/50 overflow-hidden">
+      <div className="flex items-center justify-between px-5 pt-5 pb-4 md:px-8 md:pt-8 md:pb-5">
+        <h2 className="font-[Recoleta] font-bold text-xl md:text-2xl text-[#231F20]">Forgot to add?</h2>
+        <div className="mob:hidden">
+          <CarouselButtons
+            leftButtonClass="forgotToAddLeft"
+            rightButtonClass="forgotToAddRight"
+            leftClick={() => scrollBy(-400)}
+            rightClick={() => scrollBy(400)}
+          />
         </div>
-        <button onClick={scrollRight} className="w-[4.67vw]  right-[-2.2vw] absolute z-[1]" aria-label="Scroll Right">
-          <Image src={arrowIcon} alt="" />
-        </button>
       </div>
-    </div>
+
+      <div
+        aria-hidden="true"
+        style={{ background: 'linear-gradient(90deg, #25874D 0%, rgba(37, 135, 77, 0) 100%)' }}
+        className="w-full h-[3px]"
+      />
+
+      <div
+        ref={scrollContainerRef}
+        className="flex gap-[2.2vw] mob:gap-[6vw] overflow-x-auto noscrollbar scrollbar-none px-5 md:px-8 pt-5 pb-5 md:pt-6 md:pb-8"
+      >
+        {upsellItems.map((item) => (
+          <div key={`forgot-to-add-${item.id}`} className="flex-shrink-0">
+            <ItemCard itemDetails={item} size="mobileCompact" />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 };
 

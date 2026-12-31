@@ -205,7 +205,7 @@ const ShopPage = (props: HomeProps) => {
       </ScrollReveal>
 
       <ScrollReveal direction="up" delay={100}>
-        <div className="flex flex-col gap-[6vw] mt-[7vw] mob:pl-[0vw] w-full items-center">
+        <div className="flex flex-col gap-[6vw] mt-[3vw] mob:mt-[4vw] mob:pl-[0vw] w-full items-center">
           <FeatureProduct featuredItems={featureditemdata} />
         </div>
       </ScrollReveal>

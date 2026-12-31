@@ -81,7 +81,7 @@ const FeaturedProduct = ({ featuredItems }: FeaturedProductProps) => {
   if (itemsArray.length === 0) return null;
 
   return (
-    <div className="w-full py-12 mob:py-8 overflow-hidden">
+    <div className="w-full py-6 mob:py-4 overflow-hidden">
       <div className="w-[92vw] md:w-[80vw] mx-auto relative">
         {/* Desktop Side Arrows */}
         {showLeftArrow && (
@@ -117,8 +117,8 @@ const FeaturedProduct = ({ featuredItems }: FeaturedProductProps) => {
 
         {/* Progress Bar (Centered at bottom) */}
         {itemsArray.length > 1 && (
-          <div className="w-full flex justify-center mt-12 mob:mt-8">
-            <div className="w-64 mob:w-48 h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div className="w-full flex justify-center mt-6 mob:mt-5">
+            <div className="w-48 mob:w-32 h-1.5 bg-gray-200 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gray-500 rounded-full transition-all duration-150"
                 style={{ width: `${Math.max(15, scrollProgress)}%` }}
@@ -155,6 +155,20 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
   const [showMaxQuantityToast, setShowMaxQuantityToast] = useState(false);
   const [toastMaxQuantity, setToastMaxQuantity] = useState<number | null>(null);
   const [isBasketSheetOpen, setIsBasketSheetOpen] = useState(false);
+
+  // long descriptions are cut to a few lines; tapping them (or "Read more") shows the whole text
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isDescriptionClamped, setIsDescriptionClamped] = useState(false);
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = descriptionRef.current;
+    if (!el || isDescriptionExpanded) return;
+    const measure = () => setIsDescriptionClamped(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [featuredItem, isDescriptionExpanded]);
 
   const item = featuredItem?.item;
   const info = featuredItem?.info;
@@ -217,9 +231,9 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
   };
 
   return (
-    <div className="flex flex-col md:flex-row items-center gap-10 lg:gap-20 w-full">
+    <div className="flex flex-col md:flex-row items-center gap-6 md:gap-[4vw] w-full">
       {/* Left Image Section */}
-      <div className="w-full md:w-1/2 relative aspect-square bg-[#F9F7F0] rounded-[60px] mob:rounded-[40px] flex items-center justify-center p-16 mob:p-8 transition-colors hover:bg-[#F3F1E8]">
+      <div className="w-full md:w-[28vw] flex-shrink-0 relative aspect-[4/3] md:aspect-square bg-[#F9F7F0] rounded-[24px] md:rounded-[2.5vw] flex items-center justify-center p-6 md:p-[3vw] transition-colors hover:bg-[#F3F1E8]">
         <div className="relative w-full h-full">
           <Image
             src={item.image || '/assets/images/shop/testing_img.png'}
@@ -230,31 +244,55 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
           />
         </div>
         {hasRipenessOptions && (
-          <div className="absolute bottom-8 right-8 p-1.5 mob:p-1 bg-white rounded-full shadow-lg z-10">
+          <div className="absolute bottom-4 right-4 md:bottom-[1.5vw] md:right-[1.5vw] p-1 bg-white rounded-full shadow-lg z-10">
             <Image
               src={itemRipenessSvg}
               alt="Multiple Ripeness Options"
-              width={isMobile ? 45 : 45}
-              height={isMobile ? 45 : 45}
+              width={isMobile ? 32 : 40}
+              height={isMobile ? 32 : 40}
             />
           </div>
         )}
         {defaultUom?.conversion_text && (
-          <div className="absolute top-8 right-8 text-[#146321] text-lg font-bold px-2 py-0.5 rounded-full z-10 font-[SofiaPro]">
+          <div className="absolute top-4 right-4 md:top-[1.5vw] md:right-[1.5vw] text-[#146321] text-sm md:text-base font-bold px-2 py-0.5 rounded-full z-10 font-[SofiaPro]">
             {defaultUom.conversion_text}
           </div>
         )}
       </div>
 
       {/* Right Details Section */}
-      <div className="w-full md:w-1/2 flex flex-col items-start text-left">
-        <h3 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#4B7C59] mb-6 leading-tight">{item.name}</h3>
+      <div className="w-full md:flex-1 min-w-0 flex flex-col items-start text-left">
+        <h3 className="text-2xl md:text-[2.6vw] font-bold text-[#4B7C59] mb-3 md:mb-[1.2vw] leading-tight">
+          {item.name}
+        </h3>
 
-        <p className="font-[SofiaPro] text-gray-600 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">{description}</p>
+        {description && (
+          <div className="mb-4 md:mb-[1.5vw] max-w-[36vw] mob:max-w-none">
+            <p
+              ref={descriptionRef}
+              onClick={() => (isDescriptionClamped || isDescriptionExpanded) && setIsDescriptionExpanded((v) => !v)}
+              className={`font-[SofiaPro] text-gray-600 text-sm md:text-[1.1vw] leading-relaxed ${
+                isDescriptionExpanded ? '' : 'line-clamp-3 md:line-clamp-4'
+              } ${isDescriptionClamped || isDescriptionExpanded ? 'cursor-pointer' : ''}`}
+            >
+              {description}
+            </p>
+            {(isDescriptionClamped || isDescriptionExpanded) && (
+              <button
+                type="button"
+                aria-expanded={isDescriptionExpanded}
+                onClick={() => setIsDescriptionExpanded((v) => !v)}
+                className="mt-1 font-[SofiaPro] text-sm md:text-[1vw] font-semibold text-[#4B7C59] underline underline-offset-2"
+              >
+                {isDescriptionExpanded ? 'Show less' : 'Read more'}
+              </button>
+            )}
+          </div>
+        )}
 
         {bestFor && (
-          <div className="mb-12">
-            <p className="font-[SofiaPro] text-base md:text-lg">
+          <div className="mb-5 md:mb-[2vw]">
+            <p className="font-[SofiaPro] text-sm md:text-[1vw]">
               <span className="font-bold text-gray-900">Best for</span>
               <span className="text-gray-600 ml-2">{bestFor}</span>
             </p>
@@ -264,10 +302,12 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
         <div className="flex items-center justify-between w-full mt-auto">
           {/* Price Section */}
           <div className="flex items-baseline gap-3 font-[SofiaPro]">
-            <span className="text-gray-500 text-xl font-medium">{defaultUom?.unit}</span>
-            <span className="text-xl md:text-xl font-bold text-[#4B7C59]">₹{defaultUom?.price}</span>
+            <span className="text-gray-500 text-base md:text-[1.1vw] font-medium">{defaultUom?.unit}</span>
+            <span className="text-base md:text-[1.25vw] font-bold text-[#4B7C59]">₹{defaultUom?.price}</span>
             {defaultUom?.market_price > 0 && defaultUom.market_price > defaultUom.price && (
-              <span className="text-xl text-gray-300 line-through font-medium ml-2">₹{defaultUom.market_price}</span>
+              <span className="text-sm md:text-[1vw] text-gray-300 line-through font-medium">
+                ₹{defaultUom.market_price}
+              </span>
             )}
           </div>
 

@@ -75,7 +75,9 @@ const PopularProduce = ({ categoryDetail }: categoryProp) => {
       {/* SCROLL CONTAINER */}
       <div
         ref={sliderRef}
-        className="overflow-x-scroll noscrollbar pb-8" // Removed flex items-stretch here to allow inner content to dictate width
+        // mobile: the row runs to the screen edges (-mx cancels the 92vw container's 4vw side margins) while
+        // the first card still lines up with the heading (pl) and the last one ends 4vw from the edge (inner pr)
+        className="overflow-x-scroll noscrollbar pb-8 mob:-mx-[4vw] mob:pl-[4vw]"
         onScroll={saveScrollPosition}
       >
         {/* WRAPPER: 
@@ -83,22 +85,24 @@ const PopularProduce = ({ categoryDetail }: categoryProp) => {
             horizontally to fit all children, enabling the scroll on the parent.
             flex-col stacks the two rows vertically.
         */}
-        <div className={`flex ${bottomRow.length > 0 ? 'flex-col gap-[4vw] mob:gap-[4vw]' : ''} w-max pr-[5vw]`}>
+        <div
+          className={`flex ${bottomRow.length > 0 ? 'flex-col gap-[4vw] mob:gap-[6.5vw]' : ''} w-max pr-[5vw] mob:pr-[4vw]`}
+        >
           {/* ROW 1 (TOP) */}
-          <div className="flex gap-[2.2vw] mob:gap-[5vw]">
+          <div className="flex gap-[2.2vw] mob:gap-[6.5vw]">
             {topRow.map((item: any) => (
-              <div key={item.id} className="flex-shrink-0 mob:w-[40vw]">
-                <ItemCard itemDetails={item} />
+              <div key={item.id} className="flex-shrink-0 mob:w-[30vw]">
+                <ItemCard itemDetails={item} size="mobileCompact" />
               </div>
             ))}
           </div>
 
           {/* ROW 2 (BOTTOM) */}
           {bottomRow.length > 0 && (
-            <div className="flex gap-[2.2vw] mob:gap-[5vw]">
+            <div className="flex gap-[2.2vw] mob:gap-[6.5vw]">
               {bottomRow.map((item: any) => (
-                <div key={item.id} className="flex-shrink-0 mob:w-[40vw]">
-                  <ItemCard itemDetails={item} />
+                <div key={item.id} className="flex-shrink-0 mob:w-[30vw]">
+                  <ItemCard itemDetails={item} size="mobileCompact" />
                 </div>
               ))}
             </div>

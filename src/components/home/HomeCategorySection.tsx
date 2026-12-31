@@ -48,12 +48,12 @@ const HomeCategorySection = ({ categories, blendsCategory, loading, title }: Hom
 
   const finalBlendsCategory = blendsCategory && blendsCategory.length > 0 ? blendsCategory[0] : blendsFromMain;
 
-  // Category images sit 16vw above their cards on mobile (top-[-16vw]), so the grid needs that much room
+  // Category images sit 10vw above their cards on mobile (top-[-10vw]), so the grid needs that much room
   // above the first row. The blends banner has no lifted image, so when it leads only a small gap is needed.
   const blendsLeadsOnMobile = mobile && !!finalBlendsCategory;
 
   return (
-    <div className="py-[4vw] mob:py-[8vw] relative">
+    <div className="py-[4vw] mob:py-[6vw] relative">
       <div className="w-[92vw] md:w-[80vw] mx-auto">
         {title && (
           <div className="w-full mb-[2.1vw] mob:mb-[4vw]">
@@ -65,9 +65,9 @@ const HomeCategorySection = ({ categories, blendsCategory, loading, title }: Hom
 
         <div
           className={`
-          grid grid-cols-2 tabp:grid-cols-4
-          gap-[4vw] mob:gap-x-[4vw] mob:gap-y-[12vw]
-          pt-[4vw] ${blendsLeadsOnMobile ? 'mob:pt-[2vw]' : 'mob:pt-[16vw]'}
+          grid grid-cols-2 mob:grid-cols-3 tabp:grid-cols-4
+          gap-[4vw] mob:gap-x-[3vw] mob:gap-y-[9vw]
+          pt-[4vw] ${blendsLeadsOnMobile ? 'mob:pt-[2vw]' : 'mob:pt-[10vw]'}
         `}
         >
           {mobile && finalBlendsCategory && (
@@ -92,10 +92,10 @@ const BlendsCategoryCard = ({ category, generateHref }: { category: any; generat
     <Link
       href={generateHref(category)}
       className="
-        lg:col-span-2 col-span-2 relative
+        lg:col-span-2 col-span-2 mob:col-span-3 relative
         rounded-[20px] mob:rounded-[15px]
-        mob:mb-[4vw]
-        overflow-hidden group min-h-[17vw] mob:min-h-[44vw]
+        mob:mb-[2vw]
+        overflow-hidden group min-h-[17vw] mob:min-h-[36vw]
         flex flex-col items-center justify-end
       "
       style={{
@@ -143,14 +143,14 @@ const CategoryCard = ({ category, generateHref }: { category: any; generateHref:
     <Link
       href={generateHref(category)}
       className="
-        group relative rounded-[20px] mob:rounded-[15px]
+        group relative rounded-[20px] mob:rounded-[12px]
         aspect-[1/1] flex flex-col items-center justify-end
-        p-[1.5vw] mob:p-[4vw] overflow-visible bg-[#F9F7F0]
+        p-[1.5vw] mob:p-[2vw] overflow-visible bg-[#F9F7F0]
       "
     >
       <div
         className="
-        absolute top-[-6vw] mob:top-[-16vw]
+        absolute top-[-6vw] mob:top-[-10vw]
         left-0 right-0 h-[95%]
         flex items-start justify-center
         transition-transform duration-500 group-hover:scale-110 p-[2%]
@@ -166,12 +166,12 @@ const CategoryCard = ({ category, generateHref }: { category: any; generateHref:
         </div>
       </div>
 
-      <div className="relative w-full mb-[0.5vw] mob:mb-[1vw]">
+      <div className="relative w-full mb-[0.5vw] mob:mb-[.5vw]">
         <p
           className="
           font-[Recoleta] font-semibold
-          text-[1.25vw] mob:text-[4vw]
-          text-[#231F20] text-center px-2
+          text-[1.25vw] mob:text-[3.2vw] mob:leading-tight
+          text-[#231F20] text-center px-2 mob:px-0
         "
         >
           {category.name}
@@ -196,8 +196,8 @@ const SkeletonLoader = ({ mobile }: { mobile: boolean }) => {
 
         <div
           className="
-          grid grid-cols-2 tabp:grid-cols-4
-          gap-[4vw] mob:gap-x-[4vw] mob:gap-y-[12vw]
+          grid grid-cols-2 mob:grid-cols-3 tabp:grid-cols-4
+          gap-[4vw] mob:gap-x-[3vw] mob:gap-y-[9vw]
           pt-[3vw]
         "
         >

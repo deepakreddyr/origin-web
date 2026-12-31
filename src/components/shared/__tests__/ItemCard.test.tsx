@@ -95,4 +95,22 @@ describe('ItemCard', () => {
     expect(screen.queryByText('OUT OF STOCK')).not.toBeInTheDocument();
     expect(screen.queryByText('Notify')).not.toBeInTheDocument();
   });
+
+  it('regular card: old price stacked above the price, add button centred against it', () => {
+    const p = singleUom();
+    p.multiple_uoms[0].market_price = 659;
+    p.multiple_uoms[0].price = 439;
+    renderWithStore(<ItemCard itemDetails={p} />);
+    const price = screen.getByText('₹439');
+    expect(screen.getByText('₹659')).toHaveClass('line-through');
+    expect(price.parentElement).toHaveClass('flex-col', 'mob:flex-col');
+    expect(price.closest('.justify-between')).toHaveClass('items-center', 'mob:items-center');
+  });
+
+  it('name is vertically centred in a fixed two-line box, so short names leave no gap above the pack size', () => {
+    renderWithStore(<ItemCard itemDetails={singleUom()} />);
+    const nameBox = screen.getByText(singleUom().name).parentElement;
+    expect(nameBox).toHaveClass('flex', 'items-center', 'mob:h-[8.6vw]');
+    expect(screen.getByText(singleUom().name)).toHaveClass('line-clamp-2');
+  });
 });
