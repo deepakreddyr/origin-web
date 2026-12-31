@@ -194,6 +194,7 @@ const ShopDetails = (props: HomeProps) => {
       });
       dispatch(setProductList([]));
       dispatch(setIsProductListLoading(true));
+      setFeaturedItem(null);
       const successHandler = (data: any) => {
         dispatch(setProductList(data?.items));
         dispatch(setIsProductListLoading(false));
@@ -318,7 +319,7 @@ const ShopDetails = (props: HomeProps) => {
         <div className="flex flex-col gap-[2.2vw] w-[80.7vw] mob:w-full  mob:px-[4vw] pb-[10vw] relative ">
           <CategoryIntro heading={seo?.h1} fallbackHeading={seoLabel} intro={seo?.intro} />
           {filters.category ? <CategoryAndSubCategory filters={filters} setFilters={setFilters} /> : null}
-          {/* {featuredItem && <FeaturedProduct featuredItem={featuredItem} />} */}
+          {featuredItem?.item && <FeaturedProduct featuredItems={[featuredItem]} />}
           <CardsWrapper fallbackItems={initialItems ?? undefined} />
           <CategoryFaq faq={seo?.faq} />
         </div>

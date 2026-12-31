@@ -299,7 +299,7 @@ const FeaturedProductCard = ({ featuredItem }: { featuredItem: FeaturedItemType 
           </div>
         )}
 
-        <div className="flex items-center justify-between w-full mt-auto">
+        <div className="flex items-center gap-6 md:gap-[2vw] mt-auto">
           {/* Price Section */}
           <div className="flex items-baseline gap-3 font-[SofiaPro]">
             <span className="text-gray-500 text-base md:text-[1.1vw] font-medium">{defaultUom?.unit}</span>
