@@ -22,7 +22,7 @@ const CartUpsell = () => {
   return (
     <section aria-label={title || 'Trending Items'} className="flex flex-col">
       <h3 className={CART_HEADING}>{title || 'Trending Items'}</h3>
-      <div className="flex gap-[1.1vw] mob:gap-[3vw] overflow-x-auto noscrollbar scrollbar-none -mx-[1.1vw] mob:-mx-[4.1vw] px-[1.1vw] mob:px-[4.1vw] pb-[.3vw] mob:pb-[1vw]">
+      <div className="flex gap-[1.8vw] mob:gap-[6.5vw] overflow-x-auto noscrollbar scrollbar-none -mx-[1.1vw] mob:-mx-[4.1vw] px-[1.1vw] mob:px-[4.1vw] pb-[.3vw] mob:pb-[1vw]">
         {items.map((item) => (
           <div key={`cart-upsell-${item.id}`} className="flex-shrink-0">
             <ItemCard itemDetails={item} compact onNavigate={closeCart} />
