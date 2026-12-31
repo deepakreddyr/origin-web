@@ -22,7 +22,7 @@
   justify-content: flex-start;
   gap: 8px;
   border-radius: 8px;
-  border: 1px solid #f4e7c5;
+  border: 1px solid #f2eee4;
   background-color: #fff;
   padding: 12px;
   flex: 1;
@@ -58,7 +58,6 @@
   overflow-x: auto; /* Horizontal scrolling */
   gap: 12px;
   margin: 0;
-  margin-top: 0.8rem;
   padding: 0;
   list-style-type: none;
 

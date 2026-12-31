@@ -5,6 +5,7 @@ import { Tooltip, IconButton, useMediaQuery } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { calculateCouponDiscount } from '@/utilities/utils';
 import { useCartStore } from '@/hooks/useCartStore';
+import { CART_CARD, CART_HEADING } from '../cartStyles';
 
 const BillDetailsWrapper = (props: any) => {
   const {
@@ -167,10 +168,8 @@ const BillDetailsWrapper = (props: any) => {
   const isLoggedIn = mounted && loginDetails.user;
 
   return (
-    <div className="bg-[#F2EEE44D] flex flex-col border border-[#F2EEE4] p-[1.1vw] mob:p-[4.1vw] mob:rounded-[4.1vw] rounded-[1.1vw]">
-      <h3 className="font-[SofiaPro] text-[1.1vw] mob:text-[4.1vw] mob:pb-[1.5vw] pb-[.6vw] font-bold text-[#231F20]">
-        Bill details
-      </h3>
+    <div className={CART_CARD}>
+      <h3 className={CART_HEADING}>Bill details</h3>
       <ul className="p-0 flex flex-col mob:gap-[1vw] gap-[.3vw]">
         <li>
           <div className="flex items-center text-black justify-between">

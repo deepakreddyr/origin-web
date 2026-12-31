@@ -8,6 +8,7 @@ import { addressAtom } from '@/features/Address/context/atoms';
 import { TabTypeConstant } from '@/components/Login/constants/tabTypeContent';
 import { useCartStore } from '@/hooks/useCartStore';
 import { ADDRESS_ICON_MAP } from '@/utilities/maps';
+import { CART_CARD } from '../cartStyles';
 
 export interface ReceiverDetailsValue {
   name: string;
@@ -267,7 +268,7 @@ const ReceiverDetails = () => {
 
   return (
     <>
-      <div className="mx-[1.1vw] mob:mx-[4.1vw] my-[.8vw] mob:my-[3vw] flex items-center justify-between gap-3 rounded-[1.1vw] mob:rounded-[4vw] border border-[#F2EEE4] bg-[#FCFBF8] px-[1.4vw] mob:px-[5vw] py-[1.1vw] mob:py-[4vw]">
+      <div className={`${CART_CARD} !flex-row items-center justify-between gap-3`}>
         <p className="font-[SofiaPro] text-[.97vw] mob:text-[3.6vw] text-black min-w-0 truncate">
           Order for {shown.name || 'you'}
           {shown.phone ? `, ${shown.phone}` : ''}

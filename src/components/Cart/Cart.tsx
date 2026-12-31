@@ -26,7 +26,7 @@ import { isBasketProduct } from '@/utilities/basket';
 import FreeItemSection from './FreeItemSection/FreeItemSection';
 import { updateTimeSlotId, setCheckoutDetails } from '@/store/slice/placeOrderDetails';
 import { addressAtom } from '@/features/Address/context/atoms';
-import { useAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
 // Import InfoOutlinedIcon to be used in the new MaxQuantityToast copy
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import LocationChangedPopup from './AddressAndTimeSlot/LocationChangedPopup';
@@ -34,6 +34,8 @@ import { clearSubscriptionCart } from '@/store/slice/SubscriptionCartSlice';
 import { hydrateSubscriptionBoxCart } from '@/store/slice/SubscriptionBoxCartSlice';
 import { trackEvent } from '@/utilities/analytics';
 import { AnalyticsEvents } from '@/utilities/analyticsEvents';
+import CartUpsell from './CartUpsell/CartUpsell';
+import { cartUpsellAtom, toCartUpsell } from './CartUpsell/cartUpsellState';
 // ==========================================================
 // MAX QUANTITY TOAST COMPONENT MOVED/COPIED HERE FOR GLOBAL RENDER
 // ==========================================================
@@ -158,6 +160,7 @@ const Cart = () => {
   }, [cart.totalPrice, cart.freeItemsMov, cart.items, dispatch, isAnySubscription]);
 
   const { sendItemsToApi, fetchCartItemsFromApi: syncFetch } = useCartSync();
+  const setCartUpsell = useSetAtom(cartUpsellAtom);
 
   const handleMaxQuantityExceededGlobal = (maxQty: number) => {
     handleShowToast(`Maximum quantity of ${maxQty} reached for this item.`);
@@ -211,6 +214,7 @@ const Cart = () => {
 
       // Store instant_message if available
       dispatch(actions.setInstantMessage(data.instant_message || null));
+      setCartUpsell(toCartUpsell(data));
     };
 
     const failureHandler = (err: any) => {
@@ -428,6 +432,7 @@ const Cart = () => {
       {!isAnySubscription && <FreeItemSection onShowToast={handleShowToast} />}
       {!isAnySubscription && loginDetails.user && cart.items.some(isBasketProduct) && <ReceiverDetails />}
       <ReviewList onShowMaxQuantityToast={handleMaxQuantityExceededGlobal} />
+      {!isAnySubscription && <CartUpsell />}
       {!isAnySubscription && <DeliveryInstruction />}
       {showAddressModal && (
         <div className="w-[30vw] flex items-end relative justify-end">

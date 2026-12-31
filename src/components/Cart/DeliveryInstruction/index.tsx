@@ -5,6 +5,7 @@ import styles from './style.module.css';
 import useDeliveryInstructionActions from '@/components/CartPage/hooks/useDeliveryInstructionActions';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateInstructions } from '@/store/slice/placeOrderDetails';
+import { CART_CARD, CART_HEADING } from '../cartStyles';
 
 const DeliveryInstruction = () => {
   const deliveryInstruction = useDeliveryInstructionActions();
@@ -35,7 +36,8 @@ const DeliveryInstruction = () => {
         <Typography
           component="span"
           sx={{
-            fontSize: 10,
+            fontFamily: 'SofiaPro',
+            fontSize: 12,
             fontWeight: 500,
             color: '#025235',
             display: 'block'
@@ -55,21 +57,10 @@ const DeliveryInstruction = () => {
     );
   };
   return (
-    <Box
-      className="delivery-instruction"
-      sx={{
-        backgroundColor: 'rgba(242, 238, 228, 0.3)',
-        display: 'flex',
-        flexDirection: 'column',
-        border: '1px solid #F2EEE4',
-        padding: '1rem',
-        // margin: ' 0.8rem 0.3rem 0.3rem 0.3rem',
-        borderRadius: '16px'
-      }}
-    >
-      <h3 className="font-[SofiaPro] font-bold text-[1.1vw] mob:text-[4.1vw] text-black">Delivery Instructions</h3>
+    <div className={`delivery-instruction ${CART_CARD}`}>
+      <h3 className={CART_HEADING}>Delivery Instructions</h3>
       {renderInstruction()}
-    </Box>
+    </div>
   );
 };
 

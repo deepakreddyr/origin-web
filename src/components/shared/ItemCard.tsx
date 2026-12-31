@@ -39,7 +39,41 @@ import { isBasketProduct } from '@/utilities/basket';
 // --------------------------------------------------------
 // ITEM CARD COMPONENT
 // --------------------------------------------------------
-const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
+// compact: smaller card for narrow rails such as the cart's upsell row
+// (the add button and stepper have fixed sizes, so compact scales them down with `zoom`)
+const CARD_SIZES = {
+  regular: {
+    wrapper: 'md:max-w-[16.67vw] mob:max-w-[40vw]',
+    media: 'w-[16.67vw] mob:w-[40vw] h-[14.5vw] mob:h-[38vw]',
+    nameBox: 'h-[5.5vw] mob:h-[15vw]',
+    name: 'text-[1.25vw] mob:text-[3.6vw] pt-[1.389vw] mob:pt-4',
+    unit: 'text-[.97vw] mob:text-[2.8vw]',
+    marketPrice: 'text-[0.8vw] mob:text-[2.2vw]',
+    price: 'text-[1.25vw] mob:text-[3vw]',
+    action: ''
+  },
+  compact: {
+    wrapper: 'md:max-w-[9vw] mob:max-w-[30vw]',
+    media: 'w-[9vw] mob:w-[30vw] h-[8.5vw] mob:h-[28vw] !rounded-[1.1vw] mob:!rounded-[3.6vw]',
+    nameBox: 'h-[3.6vw] mob:h-[12.5vw]',
+    name: 'text-[.97vw] mob:text-[3.4vw] pt-[.6vw] mob:pt-[2vw] leading-tight',
+    unit: 'text-[.78vw] mob:text-[2.8vw]',
+    marketPrice: 'text-[.7vw] mob:text-[2.2vw]',
+    price: 'text-[.97vw] mob:text-[3.2vw]',
+    action: '[zoom:0.8]'
+  }
+};
+
+const ItemCard = ({
+  itemDetails,
+  compact = false,
+  onNavigate
+}: {
+  itemDetails: Product;
+  compact?: boolean;
+  onNavigate?: () => void; // runs before opening the product page, e.g. to close the cart sidebar
+}) => {
+  const sizes = compact ? CARD_SIZES.compact : CARD_SIZES.regular;
   const router = useRouter();
   const { cart, isMangoPage } = useCartStore();
   const cartItems = cart.items;
@@ -129,6 +163,7 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
 
   const handleNavigation = () => {
     const slug = encodeURIComponent(itemDetails.name.replace(/ /g, '-').toLowerCase());
+    onNavigate?.();
     router.push(`/${slug}/${itemDetails.id}`);
   };
 
@@ -169,7 +204,7 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
         itemName={itemDetails.name}
       />
 
-      <div className="w-full md:max-w-[16.67vw] mob:max-w-[40vw] text-start relative mx-auto">
+      <div className={`w-full ${sizes.wrapper} text-start relative mx-auto`}>
         {/* a div, not a button: it holds the media swipe controls and the add/notify buttons */}
         <div
           role="link"
@@ -181,7 +216,9 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
           className="cursor-pointer w-full text-start group"
         >
           {/* Image Container */}
-          <div className="relative bg-primary-100 flex items-center justify-center w-[16.67vw] mob:w-[40vw] h-[14.5vw] mob:h-[38vw] rounded-[1.67vw] mob:rounded-[4.1vw] overflow-hidden">
+          <div
+            className={`relative bg-primary-100 flex items-center justify-center ${sizes.media} rounded-[1.67vw] mob:rounded-[4.1vw] overflow-hidden`}
+          >
             <div className={`relative w-full h-full ${!selectedUOM.is_available && !isComingSoon ? 'grayscale' : ''}`}>
               {/* the item's media (videos and images), swipeable when there is more than one */}
               <ItemCardMedia item={itemDetails} />
@@ -213,29 +250,25 @@ const ItemCard = ({ itemDetails }: { itemDetails: Product }) => {
           </div>
 
           {/* Name Area */}
-          <div className="h-[5.5vw] mob:h-[15vw] overflow-hidden">
-            <p className="font-[SofiaPro] font-semibold text-[1.25vw] mob:text-[3.6vw] pt-[1.389vw] mob:pt-4 line-clamp-2">
-              {itemDetails.name}
-            </p>
+          <div className={`${sizes.nameBox} overflow-hidden`}>
+            <p className={`font-[SofiaPro] font-semibold ${sizes.name} line-clamp-2`}>{itemDetails.name}</p>
           </div>
 
           {/* Price and Action Area */}
           <div className="flex items-end justify-between">
             <div>
-              <p className="font-[SofiaPro] text-[.97vw] mob:text-[2.8vw] text-black-op-50">{selectedUOM.unit}</p>
+              <p className={`font-[SofiaPro] ${sizes.unit} text-black-op-50`}>{selectedUOM.unit}</p>
               <div className="flex items-center gap-1 mob:pt-[01vw] pt-[.4vw]">
                 {selectedUOM.market_price > 0 && selectedUOM.market_price > selectedUOM.price && (
-                  <p className="text-gray-400 line-through text-[0.8vw] mob:text-[2.2vw] font-[SofiaPro]">
+                  <p className={`text-gray-400 line-through ${sizes.marketPrice} font-[SofiaPro]`}>
                     ₹{selectedUOM.market_price}
                   </p>
                 )}
-                <p className="font-[SofiaPro] font-medium text-[1.25vw] mob:text-[3vw] text-black">
-                  ₹{selectedUOM.price}
-                </p>
+                <p className={`font-[SofiaPro] font-medium ${sizes.price} text-black`}>₹{selectedUOM.price}</p>
               </div>
             </div>
 
-            <div className="mb-1">
+            <div className={`mb-1 ${sizes.action}`}>
               {itemDetails.show_waitlist_button ? (
                 <WaitlistButton itemId={itemDetails.id} isWaitlist={itemDetails.is_waitlist} />
               ) : !selectedUOM.is_available ? (

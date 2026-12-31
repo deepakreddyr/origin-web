@@ -4,6 +4,7 @@ import React from 'react';
 import { useDispatch } from 'react-redux';
 import LockIcon from '@mui/icons-material/Lock';
 import { useCartStore } from '@/hooks/useCartStore';
+import { CART_CARD, CART_HEADING } from '../cartStyles';
 
 const FreeItemSection = ({ onShowToast }: { onShowToast: (message: string) => void }) => {
   const { cart, actions } = useCartStore();
@@ -50,10 +51,8 @@ const FreeItemSection = ({ onShowToast }: { onShowToast: (message: string) => vo
   };
 
   return (
-    <div className="bg-[#F2EEE44D] flex flex-col border border-[#F2EEE4] p-[1.1vw] mob:p-[4.1vw] mob:rounded-[4.1vw] rounded-[1.1vw] overflow-hidden">
-      <h3 className="font-[SofiaPro] text-[1.1vw] mob:text-[4.1vw] font-bold text-black pb-[.97vw] mob:pb-[3vw]">
-        Best deal on your cart
-      </h3>
+    <div className={`${CART_CARD} overflow-hidden`}>
+      <h3 className={CART_HEADING}>Best deal on your cart</h3>
 
       {/* Horizontally Scrollable Free Items Wrapper */}
       <div className="flex gap-[.8vw] mob:gap-[3vw] overflow-x-auto pb-[.5vw] no-scrollbar snap-x snap-mandatory">

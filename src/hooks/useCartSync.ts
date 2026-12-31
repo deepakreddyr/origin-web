@@ -5,6 +5,8 @@ import { getAddressAndStoreId, prepareCartItemsToApi } from '@/utilities/utils';
 import { isBasketProduct } from '@/utilities/basket';
 import { protectedUrl } from '@/url';
 import { useDispatch, useSelector } from 'react-redux';
+import { useSetAtom } from 'jotai';
+import { cartUpsellAtom, toCartUpsell } from '@/components/Cart/CartUpsell/cartUpsellState';
 
 let isSyncingInProgress = false;
 
@@ -17,6 +19,7 @@ export const useCartSync = () => {
   const loginDetails = useSelector((state: any) => state.loginDetails);
   const sendDataToApi = useSendDataToApi();
   const getDataFromApi = useGetDataFromApi();
+  const setCartUpsell = useSetAtom(cartUpsellAtom);
 
   const fetchCartItemsFromApi = () => {
     const apiUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL + protectedUrl['getCartItems'];
@@ -56,6 +59,7 @@ export const useCartSync = () => {
       }
 
       dispatch(actions.setInstantMessage(data.instant_message || null));
+      setCartUpsell(toCartUpsell(data));
     };
 
     if (addressFromLs) getDataFromApi(apiUrl, successHandler, () => {}, additionalHeaders);

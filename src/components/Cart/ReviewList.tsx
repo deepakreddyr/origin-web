@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useCartStore } from '@/hooks/useCartStore';
 import { clearSubscriptionBoxCart } from '@/store/slice/SubscriptionBoxCartSlice';
 import ReviewItem from './ReviewItem';
+import { CART_CARD, CART_HEADING } from './cartStyles';
 
 const ReviewList = ({ onShowMaxQuantityToast }: { onShowMaxQuantityToast: (maxQty: number) => void }) => {
   const { cart, subscriptionCart, subscriptionBoxCart, isSubscriptionBoxPage, isSubscriptionPage, actions } =
@@ -20,10 +21,8 @@ const ReviewList = ({ onShowMaxQuantityToast }: { onShowMaxQuantityToast: (maxQt
   }, [dispatch, isSubscription, isSubscriptionBox, cart.items?.length]);
 
   return (
-    <div className="bg-[#F2EEE44D] flex flex-col border border-[#F2EEE4] p-[1.1vw] mob:py-[4.1vw] px-0 mob:rounded-[4.1vw] rounded-[1.1vw]">
-      <h3 className="font-[SofiaPro] text-[1.1vw] mob:text-[4.1vw] font-bold text-black px-[1.1vw] mob:px-[4.1vw] pb-[.97vw]">
-        Review cart
-      </h3>
+    <div className={`${CART_CARD} !px-0`}>
+      <h3 className={`${CART_HEADING} px-[1.1vw] mob:px-[4.1vw]`}>Review cart</h3>
 
       {isSubscriptionBox ? (
         subscriptionBoxCart?.item ? (
